@@ -23,6 +23,7 @@ export interface ArticuloAdministrableFeed {
   prioridad: number;
   contenido: string;
   contenido_editable: boolean;
+  archivo_html: string | null;
   reglas: ReglasFeed | null;
   asignaciones: AsignacionMenuFeed[];
 }
@@ -35,6 +36,7 @@ export interface AsignacionMenuFeed {
 export interface GuardarArticuloFeed {
   titulo: string;
   contenido?: string;
+  archivo_html?: string | null;
   estado: 0 | 1 | 2;
   prioridad: number;
   reglas: ReglasFeed | null;
@@ -44,10 +46,6 @@ export interface GuardarArticuloFeed {
 @Injectable({ providedIn: 'root' })
 export class FeedAdminApiService {
   private readonly api = inject(ApiClientService);
-
-  listarArchivosHtml(): Observable<string[]> {
-    return this.api.get<string[]>('v1/feed/admin/articulos/archivos-html');
-  }
 
   listar(): Observable<ArticuloAdministrableFeed[]> {
     return this.api.get<ArticuloAdministrableFeed[]>('v1/feed/admin/articulos');

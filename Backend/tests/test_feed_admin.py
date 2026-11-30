@@ -115,6 +115,22 @@ def test_articulo_admite_prioridad_por_defecto_y_personalizada() -> None:
     assert personalizada.asignaciones == []
 
 
+def test_articulo_admite_nombre_html_y_rechaza_rutas() -> None:
+    entrada = GuardarArticuloFeedEntrada(
+        titulo="Artículo",
+        estado=1,
+        archivo_html="Presentacion.html",
+    )
+    assert entrada.archivo_html == "Presentacion.html"
+
+    with pytest.raises(ValidationError):
+        GuardarArticuloFeedEntrada(
+            titulo="Artículo",
+            estado=1,
+            archivo_html="../Presentacion.html",
+        )
+
+
 def test_articulo_admite_orden_por_menu_y_rechaza_asignaciones_duplicadas() -> None:
     entrada = GuardarArticuloFeedEntrada(
         titulo="Artículo",
@@ -215,3 +231,21 @@ def test_busqueda_archivos_feed_lista_solo_html_ordenados(
     monkeypatch.setattr(feed_routes, "DIRECTORIO_ARTICULOS_FEED", tmp_path)
 
     assert feed_routes.listar_archivos_html_feed() == ["alfa.html", "zeta.HTML"]
+
+
+def test_lectura_archivo_html_feed_devuelve_contenido_y_rechaza_rutas(
+    tmp_path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    contenido = "<article><h1>Guía</h1></article>"
+    (tmp_path / "guia.html").write_text(contenido, encoding="utf-8")
+    monkeypatch.setattr(feed_routes, "DIRECTORIO_ARTICULOS_FEED", tmp_path)
+
+    respuesta = feed_routes.obtener_archivo_html_feed("guia.html")
+
+    assert respuesta.body.decode("utf-8") == contenido
+
+    with pytest.raises(HTTPException) as error:
+        feed_routes.obtener_archivo_html_feed("../guia.html")
+
+    assert error.value.status_code == 404

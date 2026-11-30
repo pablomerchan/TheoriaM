@@ -60,6 +60,8 @@ class FeedRepository(Protocol):
         estado: int,
         reglas: dict[str, Any] | None,
         asignaciones: list[dict[str, Any]],
+        archivo_html: str | None,
+        actualizar_archivo_html: bool,
     ) -> dict[str, Any]: ...
 
     def listar(

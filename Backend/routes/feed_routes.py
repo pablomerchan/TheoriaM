@@ -5,6 +5,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 
 from repositories.sql_server_feed_repo import (
@@ -191,6 +192,7 @@ class AsignacionMenuEntrada(BaseModel):
 class GuardarArticuloFeedEntrada(BaseModel):
     titulo: str = Field(min_length=1, max_length=200)
     contenido: str | None = Field(default=None, max_length=100000)
+    archivo_html: str | None = Field(default=None, max_length=255)
     estado: Literal[0, 1, 2]
     prioridad: int = Field(default=0, ge=-2147483648, le=2147483647)
     reglas: ReglasSegmentacionEntrada | None = None
@@ -207,6 +209,12 @@ class GuardarArticuloFeedEntrada(BaseModel):
             self.asignaciones
         ):
             raise ValueError("Un artículo no puede repetirse en el mismo menú.")
+        if self.archivo_html is not None and (
+            not self.archivo_html.lower().endswith(".html")
+            or "/" in self.archivo_html
+            or "\\" in self.archivo_html
+        ):
+            raise ValueError("El nombre del archivo debe ser un nombre .html válido.")
         return self
 router = APIRouter(
     prefix="/api/v1",
@@ -243,6 +251,62 @@ def listar_archivos_html_feed(
                 "detalle": None,
             },
         ) from error
+
+
+@router.get(
+    "/feed/admin/articulos/archivos-html/{nombre_archivo}",
+    response_class=HTMLResponse,
+    responses={
+        401: {"model": ErrorRespuesta},
+        403: {"model": ErrorRespuesta},
+        404: {"model": ErrorRespuesta},
+        503: {"model": ErrorRespuesta},
+    },
+)
+def obtener_archivo_html_feed(
+    nombre_archivo: str,
+    _: UsuarioActual = Depends(get_editor_feed),
+) -> HTMLResponse:
+    if (
+        Path(nombre_archivo).name != nombre_archivo
+        or "/" in nombre_archivo
+        or "\\" in nombre_archivo
+        or not nombre_archivo.lower().endswith(".html")
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "codigo": "archivo_feed_no_encontrado",
+                "mensaje": "No se encontró el archivo HTML solicitado.",
+                "detalle": None,
+            },
+        )
+
+    try:
+        contenido = (DIRECTORIO_ARTICULOS_FEED / nombre_archivo).read_text(
+            encoding="utf-8"
+        )
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "codigo": "archivo_feed_no_encontrado",
+                "mensaje": "No se encontró el archivo HTML solicitado.",
+                "detalle": None,
+            },
+        ) from error
+    except (OSError, UnicodeDecodeError) as error:
+        logger.exception("No fue posible leer el archivo HTML del feed.")
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "codigo": "error_archivo_feed",
+                "mensaje": "No fue posible leer el archivo HTML de artículo.",
+                "detalle": None,
+            },
+        ) from error
+
+    return HTMLResponse(content=contenido)
 
 
 @router.get(
@@ -302,6 +366,8 @@ def crear_articulo_feed(
             entrada.prioridad,
             reglas,
             [asignacion.model_dump() for asignacion in entrada.asignaciones],
+            entrada.archivo_html,
+            "archivo_html" in entrada.model_fields_set,
         )
     except ErrorDatosFeed as error:
         logger.exception("No fue posible crear el artículo del feed.")
@@ -339,6 +405,8 @@ def actualizar_articulo_feed(
             entrada.prioridad,
             entrada.reglas.model_dump() if entrada.reglas else None,
             [asignacion.model_dump() for asignacion in entrada.asignaciones],
+            entrada.archivo_html,
+            "archivo_html" in entrada.model_fields_set,
         )
     except ErrorArticuloFeedNoEncontrado as error:
         raise HTTPException(

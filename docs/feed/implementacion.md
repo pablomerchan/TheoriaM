@@ -162,7 +162,9 @@ después de los scripts 001 y 002. Ejecutar también
 `Backend/scripts/006_feed_articulo_menu.sql` después de los scripts 003, 004
 y 005. La migración conserva las asignaciones existentes en Inicio. Los
 procedimientos quedan disponibles bajo los permisos de ejecución ya otorgados
-al rol `rol_tm_feed_api`.
+al rol `rol_tm_feed_api`. Ejecutar `Backend/scripts/007_feed_archivo_html.sql`
+después del 006 para guardar y mostrar el nombre del archivo HTML de origen de
+cada artículo.
 
 ## FrontEnd: Fase 5
 

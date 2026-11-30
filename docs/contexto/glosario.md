@@ -478,6 +478,8 @@ GET    /api/asesoria/articulo           # Obtener artículo personalizado
 GET    /api/asesoria/rapida            # Obtener asesoría rápida
 GET    /api/persona/mi-perfil           # Obtener perfil del usuario actual
 GET    /api/v1/feed/admin/articulos     # Listar artículos administrables del Feed
+GET    /api/v1/feed/admin/articulos/archivos-html # Listar HTML disponibles para el Feed
+GET    /api/v1/feed/admin/articulos/archivos-html/{nombre_archivo} # Leer un HTML del Feed
 POST   /api/v1/feed/admin/articulos     # Crear artículo del Feed
 ```},{
 

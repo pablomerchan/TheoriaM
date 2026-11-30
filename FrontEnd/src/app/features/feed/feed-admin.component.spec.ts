@@ -1,12 +1,7 @@
-import {
-  HttpTestingController,
-  provideHttpClientTesting
-} from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 import { FeedAdminComponent } from './feed-admin.component';
 import { FeedAdminApiService } from './feed-admin-api.service';
@@ -14,13 +9,15 @@ import { MARCADOR_INDICE_FEED } from './feed.constants';
 
 describe('FeedAdminComponent', () => {
   let fixture: ComponentFixture<FeedAdminComponent>;
-  let httpTestingController: HttpTestingController;
   let api: {
     listar: ReturnType<typeof vi.fn>;
     listarMenus: ReturnType<typeof vi.fn>;
-    listarArchivosHtml: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
   };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   beforeEach(async () => {
     api = {
@@ -33,14 +30,11 @@ describe('FeedAdminComponent', () => {
         valor: '',
         criterio_filtro: null
       }])),
-      listarArchivosHtml: vi.fn(() => of(['PresentacionTheoriam.html'])),
       crear: vi.fn(() => of({ id: 1 }))
     };
     await TestBed.configureTestingModule({
       imports: [FeedAdminComponent],
       providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
         provideRouter([]),
         {
           provide: FeedAdminApiService,
@@ -50,43 +44,76 @@ describe('FeedAdminComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FeedAdminComponent);
-    httpTestingController = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => {
-    httpTestingController.verify();
+  it('oculta el buscador y la lista y conserva el selector de archivo local', () => {
+    fixture.detectChanges();
+    const editor = fixture.nativeElement as HTMLElement;
+
+    expect(editor.textContent).not.toContain('Buscar archivo HTML en public/articulos');
+    expect(editor.textContent).not.toContain('Nombre del archivo HTML');
+    expect(editor.querySelector('input[placeholder="Buscar por nombre"]')).toBeNull();
+    expect(
+      editor.querySelector('input[placeholder="Los colores que más te favorecen.html"]')
+    ).toBeNull();
+    expect(editor.querySelector('input[type="file"]')).not.toBeNull();
   });
 
-  it('carga el archivo HTML de public/articulos dentro del contenido editable', () => {
+  it('carga el HTML seleccionado desde el equipo en el contenido', () => {
+    vi.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function (this: FileReader) {
+      Object.defineProperty(this, 'result', {
+        configurable: true,
+        value: '<article><img src="imgs/portada.png"></article>'
+      });
+      this.dispatchEvent(new ProgressEvent('load'));
+    });
     const component = fixture.componentInstance;
-    component.archivoHtml = 'Los colores que más te favorecen.html';
+    const archivo = new File(['contenido'], 'articulo-local.html', { type: 'text/html' });
+    const input = { files: [archivo], value: 'articulo-local.html' };
 
-    component.cargarHtml();
+    component.seleccionarArchivoHtml({ target: input } as unknown as Event);
 
-    const request = httpTestingController.expectOne(
-      '/articulos/Los%20colores%20que%20m%C3%A1s%20te%20favorecen.html'
-    );
-    expect(request.request.method).toBe('GET');
-    expect(request.request.responseType).toBe('text');
-    request.flush(
-      '<article><h1>Colores</h1><img src="imgs/portada.png" ' +
-      'srcset="imgs/portada-small.png 1x, imgs/portada.png 2x"></article>'
-    );
-
+    expect(component.archivoHtml).toBe('articulo-local.html');
     expect(component.contenido).toBe(
-      '<article><h1>Colores</h1><img src="/articulos/imgs/portada.png" ' +
-      'srcset="/articulos/imgs/portada-small.png 1x, /articulos/imgs/portada.png 2x"></article>'
+      '<article><img src="/articulos/imgs/portada.png"></article>'
     );
     expect(component.mensaje).toContain('HTML cargado');
     expect(component.cargandoHtml).toBe(false);
+    expect(FileReader.prototype.readAsText).toHaveBeenCalledWith(archivo);
   });
 
-  it('filtra los archivos HTML por nombre sin distinguir mayúsculas', () => {
+  it('finaliza la carga local y muestra un error si no se puede leer el archivo', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function (this: FileReader) {
+      this.dispatchEvent(new ProgressEvent('error'));
+    });
     const component = fixture.componentInstance;
-    component.archivosHtml = ['PresentacionTheoriam.html', 'Colores.html'];
-    component.busquedaArchivoHtml = 'PRESENTACION';
+    const archivo = new File(['contenido'], 'articulo-local.html', { type: 'text/html' });
 
-    expect(component.archivosHtmlFiltrados).toEqual(['PresentacionTheoriam.html']);
+    component.seleccionarArchivoHtml({
+      target: { files: [archivo], value: 'articulo-local.html' }
+    } as unknown as Event);
+
+    expect(component.cargandoHtml).toBe(false);
+    expect(component.error).toContain('No se pudo leer');
+  });
+
+  it('muestra el nombre de origen al editar un artículo HTML', () => {
+    const component = fixture.componentInstance;
+    component.editar({
+      id: 1,
+      titulo: 'Artículo',
+      publicado_en: '2026-01-01',
+      estado: 1,
+      prioridad: 0,
+      contenido: '<p>Contenido</p>',
+      contenido_editable: true,
+      archivo_html: 'PresentacionTheoriam.html',
+      reglas: null,
+      asignaciones: []
+    });
+
+    expect(component.archivoHtml).toBe('PresentacionTheoriam.html');
   });
 
   it('inserta el índice del feed una sola vez en el contenido HTML', () => {
@@ -105,14 +132,16 @@ describe('FeedAdminComponent', () => {
     expect(component.error).toContain('ya contiene un índice');
   });
 
-  it('rechaza rutas fuera de public/articulos', () => {
+  it('rechaza archivos que no tengan extensión HTML', () => {
     const component = fixture.componentInstance;
-    component.archivoHtml = '../privado/articulo.html';
+    const archivo = new File(['contenido'], 'articulo.txt', { type: 'text/plain' });
 
-    component.cargarHtml();
+    component.seleccionarArchivoHtml({
+      target: { files: [archivo], value: 'articulo.txt' }
+    } as unknown as Event);
 
-    httpTestingController.expectNone('/articulos/../privado/articulo.html');
-    expect(component.error).toContain('ubicado en FrontEnd/public/articulos');
+    expect(component.error).toContain('extensión .html');
+    expect(component.cargandoHtml).toBe(false);
   });
 
   it('guarda la prioridad configurada para el artículo', () => {
@@ -127,6 +156,7 @@ describe('FeedAdminComponent', () => {
     expect(api.crear).toHaveBeenCalledWith({
       titulo: 'Artículo prioritario',
       contenido: '<p>Contenido</p>',
+      archivo_html: null,
       estado: 1,
       prioridad: -3,
       asignaciones: [{ menu_id: 'inicio', orden: -3 }],
@@ -149,6 +179,19 @@ describe('FeedAdminComponent', () => {
         prioridad: -2,
         asignaciones: [{ menu_id: 'consejos', orden: -2 }]
       })
+    );
+  });
+
+  it('guarda el nombre del archivo HTML seleccionado', () => {
+    const component = fixture.componentInstance;
+    component.titulo = 'Artículo desde archivo';
+    component.contenido = '<p>Contenido</p>';
+    component.archivoHtml = 'articulo.html';
+
+    component.guardar();
+
+    expect(api.crear).toHaveBeenCalledWith(
+      expect.objectContaining({ archivo_html: 'articulo.html' })
     );
   });
 

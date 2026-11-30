@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
 
 import {
   ArticuloAdministrableFeed,
@@ -40,9 +38,9 @@ interface CondicionFormulario {
 })
 export class FeedAdminComponent implements OnInit {
   private readonly api = inject(FeedAdminApiService);
-  private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
-  private solicitudArchivoHtml: Subscription | null = null;
+  private htmlReadVersion = 0;
+  private htmlFileReader: FileReader | null = null;
 
   readonly atributos: AtributoFeed[] = [
     { clave: 'perfil.edad', etiqueta: 'Edad', tipo: 'numero' },
@@ -73,10 +71,7 @@ export class FeedAdminComponent implements OnInit {
   seleccionado: ArticuloAdministrableFeed | null = null;
   titulo = '';
   contenido = '';
-  archivoHtml = '';
-  busquedaArchivoHtml = '';
-  archivosHtml: string[] = [];
-  errorArchivosHtml: string | null = null;
+  archivoHtml: string | null = null;
   cargandoHtml = false;
   estado: 0 | 1 | 2 = 0;
   prioridad = 0;
@@ -91,14 +86,6 @@ export class FeedAdminComponent implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarMenus();
-    this.cargarArchivosHtml();
-  }
-
-  get archivosHtmlFiltrados(): string[] {
-    const consulta = this.busquedaArchivoHtml.trim().toLowerCase();
-    return this.archivosHtml.filter((archivo) =>
-      archivo.toLowerCase().includes(consulta)
-    );
   }
 
   get indiceArticulosIncluido(): boolean {
@@ -138,7 +125,7 @@ export class FeedAdminComponent implements OnInit {
     this.seleccionado = null;
     this.titulo = '';
     this.contenido = '';
-    this.archivoHtml = '';
+    this.archivoHtml = null;
     this.estado = 0;
     this.prioridad = 0;
     this.segmentado = false;
@@ -156,7 +143,7 @@ export class FeedAdminComponent implements OnInit {
     this.seleccionado = articulo;
     this.titulo = articulo.titulo;
     this.contenido = articulo.contenido;
-    this.archivoHtml = '';
+    this.archivoHtml = articulo.archivo_html;
     this.estado = articulo.estado;
     this.prioridad = articulo.prioridad;
     this.asignaciones = (articulo.asignaciones ?? []).map((asignacion) => ({ ...asignacion }));
@@ -171,59 +158,60 @@ export class FeedAdminComponent implements OnInit {
     this.mensaje = null;
   }
 
-  cargarHtml(): void {
-    if (this.cargandoHtml) {
+  seleccionarArchivoHtml(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo) {
       return;
     }
-
-    const nombreArchivo = this.archivoHtml.trim();
-    if (
-      !nombreArchivo ||
-      !nombreArchivo.toLowerCase().endsWith('.html') ||
-      /[\\/]/.test(nombreArchivo)
-    ) {
-      this.error = 'Indica el nombre de un archivo .html ubicado en FrontEnd/public/articulos.';
+    if (!archivo.name.toLowerCase().endsWith('.html')) {
+      this.error = 'Selecciona un archivo con extensión .html.';
       this.mensaje = null;
       return;
     }
 
+    this.cancelarCargaHtml();
+    this.archivoHtml = archivo.name;
     this.error = null;
     this.mensaje = null;
     this.cargandoHtml = true;
-    this.solicitudArchivoHtml = this.http
-      .get(`/articulos/${encodeURIComponent(nombreArchivo)}`, { responseType: 'text' })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (html) => {
-          this.contenido = this.normalizarImagenesHtml(html, nombreArchivo);
-          this.cargandoHtml = false;
-          this.solicitudArchivoHtml = null;
-          this.mensaje = `HTML cargado desde "${nombreArchivo}". Guarda el artículo para aplicar los cambios.`;
-        },
-        error: (error: unknown) => {
-          console.error('No fue posible cargar el archivo HTML del artículo:', error);
-          this.cargandoHtml = false;
-          this.solicitudArchivoHtml = null;
-          this.error = `No se pudo cargar "${nombreArchivo}". Verifica que exista en FrontEnd/public/articulos.`;
-        }
-      });
-  }
-
-  private cargarArchivosHtml(): void {
-    this.api
-      .listarArchivosHtml()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (archivos) => {
-          this.archivosHtml = archivos;
-          this.errorArchivosHtml = null;
-        },
-        error: (error) => {
-          console.error('No fue posible buscar los archivos HTML del artículo:', error);
-          this.errorArchivosHtml =
-            'No se pudieron buscar archivos HTML. Puedes escribir el nombre manualmente.';
-        }
-      });
+    const readVersion = ++this.htmlReadVersion;
+    const lector = new FileReader();
+    this.htmlFileReader = lector;
+    lector.onload = () => {
+      if (readVersion !== this.htmlReadVersion) {
+        return;
+      }
+      if (typeof lector.result !== 'string') {
+        this.error = `No se pudo leer "${archivo.name}" como texto HTML.`;
+        this.cargandoHtml = false;
+        this.htmlFileReader = null;
+        return;
+      }
+      this.contenido = this.normalizarImagenesHtml(lector.result, archivo.name);
+      this.mensaje = `HTML cargado desde "${archivo.name}". Guarda el artículo para aplicar los cambios.`;
+      this.cargandoHtml = false;
+      this.htmlFileReader = null;
+    };
+    lector.onerror = () => {
+      if (readVersion !== this.htmlReadVersion) {
+        return;
+      }
+      console.error('No fue posible leer el archivo HTML seleccionado:', lector.error);
+      this.error = `No se pudo leer "${archivo.name}". Intenta seleccionar el archivo de nuevo.`;
+      this.cargandoHtml = false;
+      this.htmlFileReader = null;
+    };
+    lector.onabort = () => {
+      if (readVersion !== this.htmlReadVersion) {
+        return;
+      }
+      this.error = `Se canceló la lectura de "${archivo.name}".`;
+      this.cargandoHtml = false;
+      this.htmlFileReader = null;
+    };
+    lector.readAsText(archivo);
   }
 
   private cargarMenus(): void {
@@ -375,6 +363,7 @@ export class FeedAdminComponent implements OnInit {
       titulo: this.titulo.trim(),
       estado: this.estado,
       prioridad: this.prioridad,
+      archivo_html: this.archivoHtml,
       asignaciones: this.asignaciones.map(({ menu_id }) => ({
         menu_id,
         orden: this.prioridad
@@ -503,8 +492,9 @@ export class FeedAdminComponent implements OnInit {
   }
 
   private cancelarCargaHtml(): void {
-    this.solicitudArchivoHtml?.unsubscribe();
-    this.solicitudArchivoHtml = null;
+    this.htmlReadVersion += 1;
+    this.htmlFileReader?.abort();
+    this.htmlFileReader = null;
     this.cargandoHtml = false;
   }
 }

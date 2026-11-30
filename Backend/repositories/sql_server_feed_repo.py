@@ -99,6 +99,8 @@ class SqlServerFeedRepository(FeedRepository):
                     raise ErrorDatosFeed(
                         "usp_feed_admin_articulos_listar no devolvió las asignaciones."
                     )
+                cursor.execute("EXEC [tm_feed].[usp_feed_admin_archivo_html_listar]")
+                archivo_html_rows = cursor.fetchall()
             finally:
                 cursor.close()
         finally:
@@ -135,6 +137,9 @@ class SqlServerFeedRepository(FeedRepository):
             asignaciones_por_articulo.setdefault(int(row[0]), []).append(
                 {"menu_id": str(row[1]), "orden": int(row[2])}
             )
+        archivos_html_por_articulo = {
+            int(row[0]): str(row[1]) for row in archivo_html_rows
+        }
 
         articulos = []
         for row in articulo_rows:
@@ -163,6 +168,7 @@ class SqlServerFeedRepository(FeedRepository):
                     "prioridad": int(row[4]),
                     "contenido": contenido,
                     "contenido_editable": contenido_editable,
+                    "archivo_html": archivos_html_por_articulo.get(articulo_id),
                     "reglas": reglas_por_articulo.get(articulo_id),
                     "asignaciones": asignaciones_por_articulo.get(articulo_id, []),
                 }
@@ -178,6 +184,8 @@ class SqlServerFeedRepository(FeedRepository):
         prioridad: int,
         reglas: dict[str, Any] | None,
         asignaciones: list[dict[str, Any]],
+        archivo_html: str | None,
+        actualizar_archivo_html: bool,
     ) -> dict[str, Any]:
         reglas_json = (
             json.dumps(reglas, ensure_ascii=False, separators=(",", ":"))
@@ -213,6 +221,15 @@ class SqlServerFeedRepository(FeedRepository):
                         raise ErrorArticuloFeedNoEncontrado
                     raise ErrorDatosFeed(
                         "No se recibió el artículo guardado desde SQL Server."
+                    )
+                if actualizar_archivo_html:
+                    cursor.execute(
+                        """
+                        EXEC [tm_feed].[usp_feed_admin_archivo_html_guardar]
+                            @articulo_id = ?, @archivo_html = ?
+                        """,
+                        int(row[0]),
+                        archivo_html,
                     )
                 connection.commit()
             finally:

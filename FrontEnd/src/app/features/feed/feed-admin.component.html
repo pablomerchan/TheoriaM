@@ -49,53 +49,15 @@
 
       <ng-container *ngIf="!seleccionado || seleccionado.contenido_editable">
         <div class="html-source">
-          <label>
-            Buscar archivo HTML en public/articulos
-            <input
-              [(ngModel)]="busquedaArchivoHtml"
-              [disabled]="cargandoHtml"
-              placeholder="Buscar por nombre"
-            />
-          </label>
-          <div class="html-file-results" *ngIf="archivosHtmlFiltrados.length">
-            <button
-              *ngFor="let nombreArchivo of archivosHtmlFiltrados"
-              type="button"
-              class="html-file-option"
-              [class.selected]="archivoHtml === nombreArchivo"
-              (click)="archivoHtml = nombreArchivo"
-            >
-              {{ nombreArchivo }}
-            </button>
-          </div>
-          <p *ngIf="!archivosHtml.length && !errorArchivosHtml" class="helper">
-            No hay archivos HTML disponibles en public/articulos.
-          </p>
-          <p *ngIf="archivosHtml.length && !archivosHtmlFiltrados.length" class="helper">
-            No se encontraron archivos con ese nombre.
-          </p>
-          <p *ngIf="errorArchivosHtml" class="helper warning" role="status">
-            {{ errorArchivosHtml }}
-          </p>
-          <label>
-            Nombre del archivo HTML
-            <input
-              [(ngModel)]="archivoHtml"
-              [disabled]="cargandoHtml"
-              placeholder="Los colores que más te favorecen.html"
-            />
-          </label>
-          <button
-            type="button"
-            class="secondary"
+          <input
+            type="file"
+            accept=".html,text/html"
+            aria-label="Seleccionar archivo HTML"
             [disabled]="cargandoHtml || guardando"
-            (click)="cargarHtml()"
-          >
-            {{ cargandoHtml ? 'Cargando HTML…' : 'Cargar HTML' }}
-          </button>
+            (change)="seleccionarArchivoHtml($event)"
+          />
           <p class="helper">
-            Se cargará el archivo en el contenido editable. También puedes escribir o pegar HTML
-            directamente.
+            Selecciona un archivo HTML para cargarlo en el contenido editable.
           </p>
         </div>
 
