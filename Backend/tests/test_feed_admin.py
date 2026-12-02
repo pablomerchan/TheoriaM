@@ -8,6 +8,7 @@ from routes.feed_routes import (
     CondicionSegmentacionEntrada,
     CrearComentarioEntrada,
     GuardarArticuloFeedEntrada,
+    GuardarExperienciaFeedEntrada,
 )
 from routes import feed_routes
 from repositories.sql_server_feed_repo import _fetch_result_set
@@ -160,6 +161,19 @@ def test_articulo_rechaza_prioridad_fuera_del_rango_sql() -> None:
             estado=0,
             prioridad=2147483648,
         )
+
+
+def test_experiencia_requiere_documento_html_completo() -> None:
+    entrada = GuardarExperienciaFeedEntrada(
+        documento_html="<!doctype html><html><head></head><body>"
+        + ("contenido " * 10)
+        + "</body></html>"
+    )
+
+    assert entrada.documento_html.startswith("<!doctype html>")
+
+    with pytest.raises(ValidationError):
+        GuardarExperienciaFeedEntrada(documento_html="<p>Contenido sin documento</p>")
 
 
 def test_asignacion_a_usuario_requiere_modo_todos() -> None:

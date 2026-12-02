@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El estilo — Una expresión de identidad</title>
+<style>
+:root{--gold:#e9b94f;--ink:#171717;--cream:#f4efe7;--purple:#7042a6;--muted:#bdb8b0}
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0}.shell{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;position:absolute;z-index:5;width:100%;color:#fff}
+.brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.top-actions{display:flex;gap:8px}.top-actions button,.mode-switch button{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 14px;backdrop-filter:blur(8px)}
+.stage{position:relative;min-height:100svh;overflow:hidden;background:#222}.scene{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .7s ease,transform .7s ease,visibility .7s; background-size:cover;background-position:center}.scene.active{opacity:1;visibility:visible;transform:translateX(0)}
+.scene::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.88) 0%,rgba(8,8,8,.55) 48%,rgba(8,8,8,.1) 100%)}.scene .content{position:relative;z-index:1;padding:clamp(28px,7vw,100px);max-width:800px;animation:rise .8s both}.scene .visual{position:relative;z-index:1;padding:30px;display:flex;justify-content:center;align-items:center}.scene .visual img{max-height:68vh;max-width:100%;object-fit:cover;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.kicker{color:var(--gold);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700}.scene h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.8rem,7vw,6.6rem);line-height:.98;margin:18px 0}.scene h2{font-family:Georgia,serif;font-size:clamp(2rem,4vw,4rem);line-height:1.05;font-weight:500;margin:12px 0}.scene p{font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.6;max-width:580px;color:#eee}.gold{color:var(--gold)}.quote{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.8rem,3.8vw,3.5rem);line-height:1.2;color:#fff}.tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.tag{border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-size:.85rem;color:#eee}
+.controls{position:absolute;z-index:6;bottom:0;left:0;width:100%;padding:18px 5vw 22px;background:linear-gradient(transparent,rgba(0,0,0,.7));display:flex;align-items:center;gap:14px}.control-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:white;border-radius:50%;width:44px;height:44px;font-size:1rem}.progress-wrap{flex:1;min-width:40px}.progress{height:3px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--gold);transition:width .35s}.counter{font-size:.85rem;color:#eee;white-space:nowrap}.read-mode{background:var(--cream);color:var(--ink);min-height:100vh;padding:80px 8vw;display:none}.read-mode article{max-width:850px;margin:auto}.read-mode h1{font:500 clamp(2.5rem,7vw,5rem)/1 Georgia,serif;margin-bottom:12px}.read-mode p{font-size:1.18rem;line-height:1.85;color:#343434}.read-mode img{width:100%;max-height:520px;object-fit:cover;margin:24px 0;border-radius:10px}.read-mode h2{font-family:Georgia,serif;font-size:2rem;margin-top:42px}.read-mode .read-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}.read-tools button{background:#222;color:white;padding:11px 15px;border-radius:24px}.mode-switch{display:flex;gap:8px}.mode-switch button.active{background:var(--gold);color:#171717;border-color:var(--gold)}.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.scene{grid-template-columns:1fr;align-items:end}.scene::before{background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.35) 72%,rgba(0,0,0,.2))}.scene .content{padding:28px 7vw 110px}.scene .visual{position:absolute;inset:0;opacity:.3;padding:0}.scene .visual img{height:100%;width:100%;max-height:none;border-radius:0;object-fit:cover}.scene h1{font-size:clamp(2.8rem,14vw,5rem)}.scene h2{font-size:2.6rem}.controls{gap:8px;padding:14px 5vw}.control-btn{width:40px;height:40px}.topbar{padding:14px 5vw}.read-mode{padding:80px 7vw 30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.controls .control-btn{display:grid;place-items:center;padding:0}.controls .control-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.slide-navigation-button{border:0;border-radius:0;color:#fff;background:transparent}.slide-navigation-button svg{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);stroke-width:2.5}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand">✦ Estilo con identidad</div>
+  <div class="top-actions">
+    <div class="mode-switch"><button id="presentationMode" class="active" aria-label="Modo presentación">Presentar</button><button id="readingMode" aria-label="Modo lectura">Leer</button></div>
+  </div>
+</header>
+<main id="presentation" class="stage" aria-live="polite">
+  <section class="scene active" data-duration="8000" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">Una expresión de identidad</span><h1>El <span class="gold">estilo</span><br>es mucho más<br>que la ropa.</h1><p>Un lenguaje no verbal. Una forma de expresión personal. Una manifestación de quiénes somos.</p><div class="tags"><span class="tag">Identidad</span><span class="tag">Autenticidad</span><span class="tag">Expresión</span></div></div>
+    <div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="10000" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">01 · El lenguaje personal</span><h2>¿Qué comunica<br><span class="gold">tu estilo?</span></h2><p>Comunica quiénes somos, qué valoramos y cómo nos relacionamos con el mundo. Va más allá de seguir tendencias: expresa nuestra personalidad y visión.</p></div><div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="12000" style="background-image:url('https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">02 · Autenticidad y coherencia</span><h2>Una firma<br><span class="gold">personal.</span></h2><p>Construir un estilo propio es elegir con intención y mantener una expresión que se sienta genuina, más allá de las tendencias pasajeras.</p><div class="tags"><span class="tag">Esencia propia</span><span class="tag">Coherencia</span><span class="tag">Autoconocimiento</span></div></div><div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="10000" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">03 · Adaptabilidad y contexto</span><h2>Expresarse.<br><span class="gold">Adaptarse.</span></h2><p>El estilo encuentra equilibrio entre la expresión individual y el contexto social, profesional o cultural. Adaptarse no significa perder la esencia.</p></div><div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="11000" style="background-image:url('https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">04 · Narrativa visual</span><h2>Cada detalle<br>cuenta <span class="gold">una historia.</span></h2><p>Prendas, colores, texturas y siluetas se combinan para transmitir gustos, actitud y emociones. El conjunto crea un lenguaje visual propio.</p><div class="tags"><span class="tag">Color</span><span class="tag">Textura</span><span class="tag">Silueta</span><span class="tag">Accesorios</span></div></div><div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="12000" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">05 · Moda vs. estilo</span><h2>La moda cambia.<br>El <span class="gold">estilo evoluciona.</span></h2><p>La moda es dinámica y está influida por tendencias. El estilo es una expresión más personal y duradera, que se cultiva a través del autoconocimiento.</p><div class="tags"><span class="tag">Moda · Tendencias</span><span class="tag">Estilo · Identidad</span></div></div><div class="visual"></div>
+  </section>
+  <section class="scene" data-duration="9000" style="background-image:url('https://images.unsplash.com/photo-1515885390388-3e8e6f9b2f8a?auto=format&fit=crop&w=1800&q=85')">
+    <div class="content"><span class="kicker">Una reflexión final</span><div class="quote">“El estilo es una manera de decir quién eres, sin tener que hablar.”</div><h2 class="gold">Exprésate con autenticidad.</h2><p>Tu estilo puede cambiar, crecer y transformarse contigo. Lo importante es que refleje tu propia historia.</p></div><div class="visual"></div>
+  </section>
+  <div class="controls">
+    <button class="control-btn slide-navigation-button" id="prev" aria-label="Diapositiva anterior" title="Anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"></path><path d="m19 5-7 7 7 7V5z"></path></svg>
+    </button>
+    <button class="control-btn slide-navigation-button" id="next" aria-label="Siguiente diapositiva" title="Siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"></path><path d="m5 5 7 7-7 7V5z"></path></svg>
+    </button>
+    <button class="control-btn slide-navigation-button" id="homeButton" aria-label="Ir a la primera diapositiva" title="Inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v12h14V9"></path><path d="M9 21v-7h6v7"></path></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+    <span class="counter" id="counter">01 / 07</span>
+  </div>
+</main>
+<section id="reading" class="read-mode">
+  <article>
+    <div class="read-tools"><button id="backPresentation">▶ Volver a presentación</button></div>
+    <span class="kicker">Estilo · Identidad</span><h1>El estilo es mucho más que la ropa</h1>
+    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=85" alt="Detalles de moda y estilo personal">
+    <p>El <strong>estilo</strong> es mucho más que la ropa que nos ponemos o la forma en que decoramos una habitación; es un lenguaje no verbal, una forma de expresión personal y una manifestación de la identidad que comunica quiénes somos, qué valoramos y cómo nos relacionamos con el mundo.</p>
+    <h2>Autenticidad y coherencia</h2><p>Es la capacidad de mantener una firma personal reconocible a través de elecciones estéticas que reflejan la esencia propia, más allá de las tendencias pasajeras de la temporada.</p>
+    <h2>Adaptabilidad y contexto</h2><p>Un buen estilo entiende el equilibrio entre la expresión individual y la adecuación al entorno social, profesional o cultural.</p>
+    <h2>Narrativa visual</h2><p>Cada combinación de prendas, colores, texturas y siluetas cuenta una historia sobre nuestros gustos, nuestra actitud ante la vida y nuestro estado de ánimo.</p>
+    <h2>Moda vs. estilo</h2><p>Mientras que la <em>moda</em> es efímera y cambia constantemente dictada por la industria, el <em>estilo</em> es perdurable y se cultiva con el autoconocimiento.</p>
+  </article>
+</section>
+</div>
+<script>
+(() => {
+  const scenes = [...document.querySelectorAll('.scene')];
+  const presentation = document.getElementById('presentation');
+  const reading = document.getElementById('reading');
+  const counter = document.getElementById('counter');
+  const fill = document.getElementById('progressFill');
+  let index = 0, playing = false, timer = null, startAt = 0, remaining = 0;
+  function showScene(n){
+    index = Math.max(0, Math.min(scenes.length-1, n));
+    scenes.forEach((s,i)=>s.classList.toggle('active',i===index));
+    counter.textContent = `${String(index+1).padStart(2,'0')} / ${String(scenes.length).padStart(2,'0')}`;
+    fill.style.width = `${((index+1)/scenes.length)*100}%`;
+    if(playing) startTimer();
+  }
+  function startTimer(){ clearTimeout(timer); remaining = Number(scenes[index].dataset.duration)||8000; startAt=Date.now(); timer=setTimeout(()=>index<scenes.length-1?showScene(index+1):pause(),remaining); }
+  function pause(){playing=false;clearTimeout(timer);}
+  function start(){playing=true;startTimer();}
+  function toggle(){playing?pause():start();}
+  document.getElementById('prev').onclick=()=>showScene(index-1);
+  document.getElementById('next').onclick=()=>showScene(index+1);
+  document.getElementById('homeButton').onclick=()=>{pause();showScene(0);};
+  document.getElementById('presentationMode').onclick=()=>{reading.style.display='none';presentation.style.display='block';document.getElementById('presentationMode').classList.add('active');document.getElementById('readingMode').classList.remove('active');};
+  document.getElementById('readingMode').onclick=()=>{pause();presentation.style.display='none';reading.style.display='block';document.getElementById('readingMode').classList.add('active');document.getElementById('presentationMode').classList.remove('active');};
+  document.getElementById('backPresentation').onclick=()=>{reading.style.display='none';presentation.style.display='block';document.getElementById('presentationMode').classList.add('active');document.getElementById('readingMode').classList.remove('active');};
+  document.addEventListener('keydown',e=>{if(reading.style.display==='block')return;if(e.key==='ArrowRight')showScene(index+1);if(e.key==='ArrowLeft')showScene(index-1);if(e.key===' '){e.preventDefault();toggle();}});
+})();
+</script>
+</body>
+</html>

@@ -47,6 +47,7 @@ class ArticuloRespuesta(BaseModel):
     total_me_gusta: int
     comentarios: list["ComentarioRespuesta"]
     bloques: list[BloqueRespuesta]
+    tiene_experiencia: bool
 
 
 class ComentarioRespuesta(BaseModel):
@@ -216,6 +217,19 @@ class GuardarArticuloFeedEntrada(BaseModel):
         ):
             raise ValueError("El nombre del archivo debe ser un nombre .html válido.")
         return self
+
+
+class GuardarExperienciaFeedEntrada(BaseModel):
+    documento_html: str = Field(min_length=100, max_length=2_000_000)
+
+    @model_validator(mode="after")
+    def validar_documento_html(self) -> "GuardarExperienciaFeedEntrada":
+        documento = self.documento_html.lstrip().lower()
+        if not documento.startswith("<!doctype html") or "<html" not in documento:
+            raise ValueError("La experiencia debe ser un documento HTML autónomo.")
+        return self
+
+
 router = APIRouter(
     prefix="/api/v1",
     tags=["feed"],
@@ -427,6 +441,102 @@ def actualizar_articulo_feed(
                 "detalle": None,
             },
         ) from error
+
+
+@router.put(
+    "/feed/admin/articulos/{articulo_id}/experiencia",
+    responses={
+        401: {"model": ErrorRespuesta},
+        403: {"model": ErrorRespuesta},
+        404: {"model": ErrorRespuesta},
+        422: {"model": ErrorRespuesta},
+        503: {"model": ErrorRespuesta},
+    },
+)
+def guardar_experiencia_feed(
+    articulo_id: int,
+    entrada: GuardarExperienciaFeedEntrada,
+    _: UsuarioActual = Depends(get_editor_feed),
+) -> dict[str, int | bool]:
+    try:
+        feed_repository.guardar_experiencia(articulo_id, entrada.documento_html)
+    except ErrorArticuloFeedNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "codigo": "articulo_feed_no_encontrado",
+                "mensaje": "No se encontró el artículo del Feed.",
+                "detalle": None,
+            },
+        ) from error
+    except ErrorDatosFeed as error:
+        logger.exception("No fue posible guardar la experiencia multimedia.")
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "codigo": "error_experiencia_feed",
+                "mensaje": "No fue posible guardar la experiencia multimedia.",
+                "detalle": None,
+            },
+        ) from error
+    return {"id": articulo_id, "tiene_experiencia": True}
+
+
+@router.get(
+    "/feed/articulos/{articulo_id}/experiencia",
+    response_class=HTMLResponse,
+    responses={
+        401: {"model": ErrorRespuesta},
+        404: {"model": ErrorRespuesta},
+        503: {"model": ErrorRespuesta},
+    },
+)
+def obtener_experiencia_feed(
+    articulo_id: int,
+    request: Request,
+    menu: str = Query(default="inicio", min_length=1, max_length=50),
+    usuario: UsuarioActual = Depends(get_usuario_actual),
+) -> HTMLResponse:
+    try:
+        documento_html = feed_service.obtener_experiencia(
+            articulo_id,
+            usuario["id"],
+            request.headers.get("accept-language"),
+            menu,
+        )
+    except (ErrorDatosFeed, ErrorReglaSegmentacion) as error:
+        logger.exception("No fue posible cargar la experiencia del feed.")
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "codigo": "error_experiencia_feed",
+                "mensaje": "No fue posible cargar la experiencia multimedia.",
+                "detalle": None,
+            },
+        ) from error
+
+    if documento_html is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "codigo": "experiencia_feed_no_encontrada",
+                "mensaje": "La experiencia no está disponible para este artículo.",
+                "detalle": None,
+            },
+        )
+    return HTMLResponse(
+        content=documento_html,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": (
+                "default-src 'none'; script-src 'unsafe-inline'; "
+                "style-src 'unsafe-inline'; img-src https: http: data:; "
+                "media-src https: http:; font-src https: data:; "
+                "base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+            ),
+        },
+    )
 
 
 @router.get(

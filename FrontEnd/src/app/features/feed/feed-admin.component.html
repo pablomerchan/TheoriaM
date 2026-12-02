@@ -32,6 +32,9 @@
         <span class="article-meta">
           Prioridad {{ articulo.prioridad }} · {{ etiquetaEstado(articulo.estado) }} ·
           {{ resumenReglas(articulo) }}
+          <ng-container *ngIf="articulo.tiene_experiencia">
+            · Experiencia multimedia vinculada
+          </ng-container>
         </span>
       </button>
     </section>
@@ -77,6 +80,45 @@
               el feed hasta cada artículo.
             </span>
           </div>
+          <div class="experience-generator" aria-label="Generador de experiencia multimedia">
+            <div>
+              <strong>Crear experiencia cinematográfica</strong>
+              <p class="helper">
+                Genera un HTML independiente con escenas, controles de reproducción y modo de lectura.
+              </p>
+              <label class="music-url">
+                Música ambiental opcional (URL MP3/OGG autorizada)
+                <input
+                  type="url"
+                  [(ngModel)]="urlMusicaExperiencia"
+                  placeholder="https://ejemplo.com/musica.mp3"
+                  aria-label="URL opcional de música ambiental"
+                />
+              </label>
+            </div>
+            <div class="experience-actions">
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="!titulo.trim() || !contenido.trim() || cargandoHtml"
+                (click)="previsualizarExperienciaHtml()"
+              >
+                Vista previa
+              </button>
+              <button
+                type="button"
+                class="primary"
+                [disabled]="!titulo.trim() || !contenido.trim() || cargandoHtml"
+                (click)="descargarExperienciaHtml()"
+              >
+                Descargar HTML autónomo
+              </button>
+            </div>
+          </div>
+          <p *ngIf="experienciaPendiente" class="helper" role="status">
+            Experiencia preparada para vincularse. Guarda el artículo; si modificas su título o
+            contenido, vuelve a generar la experiencia.
+          </p>
           <textarea
             id="feed-article-content"
             [(ngModel)]="contenido"

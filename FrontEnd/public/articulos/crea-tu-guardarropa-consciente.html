@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; base-uri 'none'">
+  <title>Crea tu guardarropa consciente</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      color: #fffaf1;
+      background: #171512;
+      font-family: system-ui, sans-serif;
+    }
+    button { font: inherit; cursor: pointer }
+    .story { min-height: 100vh; position: relative; overflow: hidden }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-items: end;
+      padding: clamp(2rem, 9vw, 8rem);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      transition: opacity .8s ease, transform 1.2s ease, visibility .8s;
+      background:
+        linear-gradient(90deg, #100e0de8 0%, #100e0d88 60%, #100e0d30),
+        var(--image) center / cover;
+    }
+    .scene.active { opacity: 1; visibility: visible; transform: scale(1) }
+    .copy { max-width: 760px; animation: appear .8s both }
+    .eyebrow {
+      color: #e6bd76;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      font-size: .75rem;
+    }
+    h1, h2 {
+      margin: .4rem 0 1rem;
+      font: 400 clamp(2.8rem, 8vw, 6.5rem)/1 Georgia, serif;
+    }
+    .copy p { max-width: 620px; font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.7 }
+    .start, .control {
+      border: 1px solid #ffffff70;
+      border-radius: 999px;
+      color: inherit;
+      background: #ffffff20;
+      padding: .8rem 1.1rem;
+    }
+    .controls .control { display: grid; width: 44px; height: 44px; padding: 0; place-items: center }
+    .controls .control svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+    .slide-navigation-button { border: 0; border-radius: 0; color: #fff; background: transparent }
+    .slide-navigation-button svg { filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000); stroke-width: 2.5 }
+    .start { color: #171512; background: #e6bd76; border: 0; font-weight: 700 }
+    .toolbar, .controls {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      gap: .6rem;
+      align-items: center;
+    }
+    .toolbar { top: 1rem; right: 1rem }
+    .controls {
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+    }
+    .progress { height: 4px; flex: 1; background: #ffffff55; border-radius: 9px }
+    .progress span { display: block; height: 100%; width: 0; background: #e6bd76 }
+    #reading {
+      display: none;
+      position: fixed;
+      z-index: 3;
+      inset: 0;
+      overflow: auto;
+      padding: 8vh 10vw;
+      color: #24211d;
+      background: #f5f0e7;
+    }
+    #reading.open { display: block }
+    #reading article { max-width: 760px; margin: auto; font-size: 1.15rem; line-height: 1.9 }
+    #reading h1 { font-size: clamp(2.5rem, 7vw, 5rem) }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(20px) }
+      to { opacity: 1; transform: translateY(0) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important }
+    }
+  </style>
+</head>
+<body>
+  <main class="story" id="story" aria-label="Crea tu guardarropa consciente">
+    <nav class="toolbar" aria-label="Opciones">
+      <button class="control" id="readButton">Leer artículo</button>
+    </nav>
+
+    <section class="scene active"
+      style="--image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85')">
+      <div class="copy">
+        <p class="eyebrow">Una historia sobre elegir mejor</p>
+        <h1>Crea tu guardarropa consciente</h1>
+        <p>Menos compras impulsivas. Más prendas que te acompañan de verdad.</p>
+        <button class="start" id="startButton">Comenzar la historia</button>
+      </div>
+    </section>
+
+    <section class="scene"
+      style="--image: url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85')">
+      <div class="copy">
+        <p class="eyebrow">Escena 1 · Mirar de nuevo</p>
+        <h2>Empieza por lo que ya tienes</h2>
+        <p>Abre tu armario sin prisa. Separa lo que usas, lo que necesita reparación y lo que ya no representa tu vida.</p>
+      </div>
+    </section>
+
+    <section class="scene"
+      style="--image: url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85')">
+      <div class="copy">
+        <p class="eyebrow">Escena 2 · Reconocer tu estilo</p>
+        <h2>Elige desde tu vida real</h2>
+        <p>Piensa en tus días habituales, los colores que disfrutas y las prendas con las que te sientes tú. Esa es una mejor guía que cualquier tendencia.</p>
+      </div>
+    </section>
+
+    <section class="scene"
+      style="--image: url('https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1800&q=85')">
+      <div class="copy">
+        <p class="eyebrow">Escena 3 · Elegir con intención</p>
+        <h2>Busca prendas que se conecten</h2>
+        <p>Antes de comprar, pregúntate: ¿combina con lo que ya tengo?, ¿me queda bien?, ¿la usaré con frecuencia? Si la respuesta es no, puedes dejarla pasar.</p>
+      </div>
+    </section>
+
+    <section class="scene"
+      style="--image: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85')">
+      <div class="copy">
+        <p class="eyebrow">Escena final · Cuidar para continuar</p>
+        <h2>Vestir mejor también es cuidar</h2>
+        <p>Repara, intercambia y vuelve a combinar. Un guardarropa consciente no se construye en un día: se construye cada vez que eliges con propósito.</p>
+      </div>
+    </section>
+
+    <footer class="controls" aria-label="Controles de reproducción">
+      <button class="control slide-navigation-button" id="previous" aria-label="Diapositiva anterior" title="Anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"></path><path d="m19 5-7 7 7 7V5z"></path></svg>
+      </button>
+      <button class="control slide-navigation-button" id="next" aria-label="Siguiente diapositiva" title="Siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"></path><path d="m5 5 7 7-7 7V5z"></path></svg>
+      </button>
+      <button class="control slide-navigation-button" id="homeButton" aria-label="Ir a la primera diapositiva" title="Inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v12h14V9"></path><path d="M9 21v-7h6v7"></path></svg>
+      </button>
+      <div class="progress" role="progressbar" aria-label="Progreso de la historia">
+        <span id="progress"></span>
+      </div>
+      <span id="counter" aria-live="polite"></span>
+    </footer>
+  </main>
+
+  <aside id="reading">
+    <button class="control" id="backButton">Volver a la historia</button>
+    <article>
+      <p class="eyebrow">Artículo completo</p>
+      <h1>Crea tu guardarropa consciente</h1>
+      <h2>Empieza por lo que ya tienes</h2>
+      <p>Revisa tu armario con calma. Conserva lo que usas, identifica lo que puedes reparar y considera donar o intercambiar aquello que ya no necesitas.</p>
+      <h2>Reconoce tu estilo</h2>
+      <p>Tu ropa puede acompañar tu rutina y expresar quién eres. Observa qué colores, cortes y materiales te hacen sentir cómodo y seguro.</p>
+      <h2>Elige con intención</h2>
+      <p>Antes de comprar, piensa si la prenda combina con otras, si se adapta a tu vida y si podrás cuidarla. Elegir menos, pero elegir mejor, ayuda a construir un armario más útil.</p>
+      <h2>Cuida y vuelve a usar</h2>
+      <p>Reparar una costura, lavar con cuidado y probar nuevas combinaciones alarga la vida de la ropa. Un guardarropa consciente se crea con decisiones pequeñas y constantes.</p>
+    </article>
+  </aside>
+
+  <script>
+    const scenes = [...document.querySelectorAll('.scene')];
+    const reading = document.getElementById('reading');
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let current = 0;
+    let playing = false;
+    let timer;
+
+    function showScene(index) {
+      current = Math.max(0, Math.min(index, scenes.length - 1));
+      scenes.forEach((scene, i) => {
+        scene.classList.toggle('active', i === current);
+      });
+      counter.textContent = `${current + 1} / ${scenes.length}`;
+      progress.style.width = `${((current + 1) / scenes.length) * 100}%`;
+    }
+
+    function pause() {
+      playing = false;
+      clearInterval(timer);
+    }
+
+    function play() {
+      if (current === scenes.length - 1) showScene(0);
+      playing = true;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (current === scenes.length - 1) pause();
+        else showScene(current + 1);
+      }, 7000);
+    }
+
+    document.getElementById('startButton').addEventListener('click', play);
+    document.getElementById('next').addEventListener('click', () => {
+      if (current < scenes.length - 1) showScene(current + 1);
+    });
+    document.getElementById('previous').addEventListener('click', () => {
+      if (current > 0) showScene(current - 1);
+    });
+    document.getElementById('homeButton').addEventListener('click', () => {
+      pause();
+      showScene(0);
+    });
+
+    document.getElementById('readButton').addEventListener('click', () => {
+      pause();
+      reading.classList.add('open');
+    });
+    document.getElementById('backButton').addEventListener('click', () => reading.classList.remove('open'));
+
+    showScene(0);
+  </script>
+</body>
+</html>

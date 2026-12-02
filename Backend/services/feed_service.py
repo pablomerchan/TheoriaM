@@ -310,6 +310,7 @@ class FeedService:
                     "publicado_en": articulo.publicado_en,
                     "me_gusta": interacciones[articulo.id].me_gusta,
                     "total_me_gusta": interacciones[articulo.id].total_me_gusta,
+                    "tiene_experiencia": articulo.tiene_experiencia,
                     "comentarios": [
                         {
                             "id": comentario.id,
@@ -333,6 +334,53 @@ class FeedService:
             ],
             "siguienteCursor": siguiente_cursor,
         }
+
+    def obtener_experiencia(
+        self,
+        articulo_id: int,
+        usuario_id: UUID,
+        idioma: str | None = None,
+        menu_id: str = "inicio",
+    ) -> str | None:
+        experiencia = self.repository.obtener_experiencia_publicada(
+            articulo_id,
+            menu_id,
+        )
+        if experiencia is None:
+            return None
+
+        documento_html, reglas = experiencia
+        ahora = datetime.now(timezone.utc)
+        atributos = self.repository.obtener_atributos_usuario(usuario_id)
+        atributos["perfil.id_usuario"] = str(usuario_id)
+        nacimiento = atributos.pop("perfil.fecha_nacimiento", None)
+        if isinstance(nacimiento, datetime):
+            nacimiento = nacimiento.date()
+        if isinstance(nacimiento, date):
+            edad = ahora.date().year - nacimiento.year
+            edad -= (ahora.date().month, ahora.date().day) < (
+                nacimiento.month,
+                nacimiento.day,
+            )
+            atributos["perfil.edad"] = edad
+        contexto = {
+            "fecha_utc": ahora.date().isoformat(),
+            "hora_utc": ahora.hour,
+            "dia_semana": ahora.weekday(),
+            "idioma": (idioma or "").split(",", 1)[0].split("-", 1)[0].lower(),
+        }
+        articulo = ArticuloFeed(
+            id=articulo_id,
+            titulo="Experiencia del artículo",
+            publicado_en=ahora,
+            bloques=[],
+            reglas_segmentacion=reglas,
+        )
+        return (
+            documento_html
+            if _articulo_elegible(articulo, atributos, contexto)
+            else None
+        )
 
     def listar_indice(
         self,

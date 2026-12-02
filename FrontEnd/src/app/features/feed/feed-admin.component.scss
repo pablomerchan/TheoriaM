@@ -133,6 +133,45 @@
   margin: 0;
 }
 
+.experience-generator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #d5deeb;
+  border-radius: 0.65rem;
+  background: linear-gradient(120deg, #f8fafc, #edf4fb);
+}
+
+.experience-generator strong {
+  color: #172b45;
+}
+
+.experience-generator .helper {
+  margin: 0.25rem 0 0;
+}
+
+.music-url {
+  display: block;
+  margin-top: 0.75rem;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.music-url input {
+  max-width: 34rem;
+  font-weight: 400;
+}
+
+.experience-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 input:not([type='checkbox']),
 textarea,
 select {

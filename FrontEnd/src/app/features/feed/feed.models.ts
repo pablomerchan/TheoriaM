@@ -13,6 +13,7 @@ export interface ArticuloFeed {
   total_me_gusta: number;
   comentarios: ComentarioFeed[];
   bloques: BloqueFeed[];
+  tiene_experiencia: boolean;
 }
 
 export interface ArticuloIndiceFeed {

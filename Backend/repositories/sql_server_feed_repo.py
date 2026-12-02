@@ -101,6 +101,10 @@ class SqlServerFeedRepository(FeedRepository):
                     )
                 cursor.execute("EXEC [tm_feed].[usp_feed_admin_archivo_html_listar]")
                 archivo_html_rows = cursor.fetchall()
+                cursor.execute(
+                    "EXEC [tm_feed].[usp_feed_admin_experiencia_estado_listar]"
+                )
+                experiencia_rows = cursor.fetchall()
             finally:
                 cursor.close()
         finally:
@@ -140,6 +144,9 @@ class SqlServerFeedRepository(FeedRepository):
         archivos_html_por_articulo = {
             int(row[0]): str(row[1]) for row in archivo_html_rows
         }
+        experiencia_por_articulo = {
+            int(row[0]): bool(row[1]) for row in experiencia_rows
+        }
 
         articulos = []
         for row in articulo_rows:
@@ -169,6 +176,9 @@ class SqlServerFeedRepository(FeedRepository):
                     "contenido": contenido,
                     "contenido_editable": contenido_editable,
                     "archivo_html": archivos_html_por_articulo.get(articulo_id),
+                    "tiene_experiencia": experiencia_por_articulo.get(
+                        articulo_id, False
+                    ),
                     "reglas": reglas_por_articulo.get(articulo_id),
                     "asignaciones": asignaciones_por_articulo.get(articulo_id, []),
                 }
@@ -246,6 +256,66 @@ class SqlServerFeedRepository(FeedRepository):
             "publicado_en": row[2],
             "estado": int(row[3]),
         }
+
+    def guardar_experiencia(self, articulo_id: int, html: str) -> None:
+        connection = abrir_conexion("users_database")
+        try:
+            cursor = connection.cursor()
+            try:
+                cursor.execute(
+                    """
+                    EXEC [tm_feed].[usp_feed_experiencia_guardar]
+                        @articulo_id = ?, @documento_html = ?
+                    """,
+                    articulo_id,
+                    html,
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise ErrorArticuloFeedNoEncontrado
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+
+    def obtener_experiencia_publicada(
+        self, articulo_id: int, menu_id: str
+    ) -> tuple[str, dict[str, Any] | None] | None:
+        connection = abrir_conexion("users_database")
+        try:
+            cursor = connection.cursor()
+            try:
+                cursor.execute(
+                    """
+                    EXEC [tm_feed].[usp_feed_experiencia_publicada_obtener]
+                        @articulo_id = ?, @menu_codigo = ?
+                    """,
+                    articulo_id,
+                    menu_id,
+                )
+                row = cursor.fetchone()
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+
+        if row is None:
+            return None
+        try:
+            reglas: Any = json.loads(row[1]) if row[1] is not None else None
+        except (TypeError, json.JSONDecodeError) as error:
+            raise ErrorDatosFeed(
+                "Las reglas de segmentación de la experiencia no contienen JSON válido."
+            ) from error
+        if reglas is not None and not isinstance(reglas, dict):
+            raise ErrorDatosFeed(
+                "Las reglas de segmentación de la experiencia deben ser un objeto JSON."
+            )
+        return str(row[0]), reglas
 
     def listar_menu(self) -> list[OpcionMenuFeed]:
         connection = abrir_conexion("users_database")
@@ -478,6 +548,7 @@ class SqlServerFeedRepository(FeedRepository):
                 bloques=bloques_por_articulo.get(int(row[0]), []),
                 reglas_segmentacion=reglas_por_articulo.get(int(row[0])),
                 prioridad=int(row[3]),
+                tiene_experiencia=bool(row[4]),
             )
             for row in articulo_rows
         ]

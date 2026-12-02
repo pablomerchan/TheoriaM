@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.experience-player {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 68vh, 720px);
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--article-border-color, #e8e3dc);
+  border-radius: 0.85rem;
+  background: #11100f;
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #11100f;
+}
+
+.experience-status,
+.experience-error {
+  position: absolute;
+  inset: 50% 1rem auto;
+  transform: translateY(-50%);
+  color: #fff;
+  text-align: center;
+}
+
+.experience-status {
+  margin: 0;
+}
+
+.experience-error {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.experience-error p {
+  margin: 0;
+}
+
+.experience-error button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #171513;
+  background: #e9bd67;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #9dbdff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .experience-player {
+    height: clamp(360px, 68vh, 560px);
+    border-radius: 0.65rem;
+  }
+}

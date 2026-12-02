@@ -38,6 +38,11 @@ export class FeedApiService {
     return this.api.get<ArticuloIndiceFeed[]>('v1/feed/indice', params);
   }
 
+  obtenerExperiencia(articuloId: number, menuId: string): Observable<string> {
+    const params = new HttpParams().set('menu', menuId);
+    return this.api.getText(`v1/feed/articulos/${articuloId}/experiencia`, params);
+  }
+
   alternarMeGusta(articuloId: number): Observable<RespuestaMeGustaFeed> {
     return this.api.post<RespuestaMeGustaFeed>(
       `v1/feed/articulos/${articuloId}/me-gusta`,

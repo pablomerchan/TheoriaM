@@ -14,6 +14,7 @@ import {
 } from './feed-admin-api.service';
 import { MARCADOR_INDICE_FEED } from './feed.constants';
 import { OpcionMenuFeed } from './feed.models';
+import { MultimediaHtmlGeneratorService } from './multimedia/multimedia-html-generator.service';
 
 type TipoAtributo = 'texto' | 'numero';
 
@@ -39,6 +40,7 @@ interface CondicionFormulario {
 export class FeedAdminComponent implements OnInit {
   private readonly api = inject(FeedAdminApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly generadorHtml = inject(MultimediaHtmlGeneratorService);
   private htmlReadVersion = 0;
   private htmlFileReader: FileReader | null = null;
 
@@ -71,6 +73,7 @@ export class FeedAdminComponent implements OnInit {
   seleccionado: ArticuloAdministrableFeed | null = null;
   titulo = '';
   contenido = '';
+  urlMusicaExperiencia = '';
   archivoHtml: string | null = null;
   cargandoHtml = false;
   estado: 0 | 1 | 2 = 0;
@@ -82,6 +85,9 @@ export class FeedAdminComponent implements OnInit {
   guardando = false;
   error: string | null = null;
   mensaje: string | null = null;
+  private experienciaHtmlPendiente: string | null = null;
+  private tituloExperienciaPendiente: string | null = null;
+  private contenidoExperienciaPendiente: string | null = null;
 
   ngOnInit(): void {
     this.cargar();
@@ -90,6 +96,10 @@ export class FeedAdminComponent implements OnInit {
 
   get indiceArticulosIncluido(): boolean {
     return this.contenido.includes(MARCADOR_INDICE_FEED);
+  }
+
+  get experienciaPendiente(): boolean {
+    return this.experienciaHtmlPendiente !== null;
   }
 
   insertarIndiceArticulos(): void {
@@ -103,6 +113,95 @@ export class FeedAdminComponent implements OnInit {
     this.contenido += `${separador}${MARCADOR_INDICE_FEED}`;
     this.error = null;
     this.mensaje = 'Se agregó el índice del menú actual al contenido.';
+  }
+
+  descargarExperienciaHtml(): void {
+    const documento = this.prepararExperienciaHtml();
+    if (!documento) {
+      return;
+    }
+
+    const url = URL.createObjectURL(new Blob([documento], { type: 'text/html;charset=utf-8' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `${this.nombreArchivoExperiencia()}.html`;
+    enlace.rel = 'noopener';
+    enlace.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    this.error = null;
+    this.mensaje =
+      'Experiencia HTML descargada y preparada. Guarda el artículo para vincularla al Feed.';
+  }
+
+  previsualizarExperienciaHtml(): void {
+    const documento = this.prepararExperienciaHtml();
+    if (!documento) {
+      return;
+    }
+
+    const url = URL.createObjectURL(new Blob([documento], { type: 'text/html;charset=utf-8' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.target = '_blank';
+    enlace.rel = 'noopener noreferrer';
+    enlace.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    this.error = null;
+    this.mensaje =
+      'Vista previa abierta. Guarda el artículo para vincular esta experiencia al Feed.';
+  }
+
+  private prepararExperienciaHtml(): string | null {
+    if (!this.validarEntradaExperiencia()) {
+      return null;
+    }
+
+    const documento = this.generadorHtml.generar(
+      this.titulo,
+      this.contenido,
+      this.urlMusicaExperiencia
+    );
+    this.experienciaHtmlPendiente = documento;
+    this.tituloExperienciaPendiente = this.titulo;
+    this.contenidoExperienciaPendiente = this.contenido;
+    this.error = null;
+    return documento;
+  }
+
+  private validarEntradaExperiencia(): boolean {
+    if (!this.titulo.trim()) {
+      this.error = 'Escribe el título del artículo antes de generar la experiencia.';
+      this.mensaje = null;
+      return false;
+    }
+    if (!this.contenido.trim()) {
+      this.error = 'Agrega el contenido HTML antes de generar la experiencia.';
+      this.mensaje = null;
+      return false;
+    }
+    if (this.urlMusicaExperiencia.trim()) {
+      try {
+        const url = new URL(this.urlMusicaExperiencia.trim());
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          throw new Error('protocolo');
+        }
+      } catch {
+        this.error = 'La música debe tener una URL válida que comience con http:// o https://.';
+        this.mensaje = null;
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private nombreArchivoExperiencia(): string {
+    const nombre = this.titulo
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return nombre || 'experiencia-multimedia';
   }
 
   cargar(): void {
@@ -125,6 +224,10 @@ export class FeedAdminComponent implements OnInit {
     this.seleccionado = null;
     this.titulo = '';
     this.contenido = '';
+    this.urlMusicaExperiencia = '';
+    this.experienciaHtmlPendiente = null;
+    this.tituloExperienciaPendiente = null;
+    this.contenidoExperienciaPendiente = null;
     this.archivoHtml = null;
     this.estado = 0;
     this.prioridad = 0;
@@ -143,6 +246,10 @@ export class FeedAdminComponent implements OnInit {
     this.seleccionado = articulo;
     this.titulo = articulo.titulo;
     this.contenido = articulo.contenido;
+    this.urlMusicaExperiencia = '';
+    this.experienciaHtmlPendiente = null;
+    this.tituloExperienciaPendiente = null;
+    this.contenidoExperienciaPendiente = null;
     this.archivoHtml = articulo.archivo_html;
     this.estado = articulo.estado;
     this.prioridad = articulo.prioridad;
@@ -341,6 +448,14 @@ export class FeedAdminComponent implements OnInit {
       this.error = 'Escribe el título del artículo.';
       return;
     }
+    if (
+      this.experienciaHtmlPendiente &&
+      (this.titulo !== this.tituloExperienciaPendiente ||
+        this.contenido !== this.contenidoExperienciaPendiente)
+    ) {
+      this.error = 'El título o contenido cambió. Genera de nuevo la experiencia antes de guardar.';
+      return;
+    }
     if (!this.seleccionado && !this.contenido.trim()) {
       this.error = 'Escribe el contenido del artículo.';
       return;
@@ -379,20 +494,53 @@ export class FeedAdminComponent implements OnInit {
       ? this.api.actualizar(this.seleccionado.id, articulo)
       : this.api.crear(articulo);
     peticion.subscribe({
-      next: () => {
-        this.guardando = false;
+      next: ({ id }) => {
         const mensaje = this.estado === 1
           ? 'Artículo publicado en el Feed.'
           : 'Artículo guardado.';
-        this.nuevo();
-        this.mensaje = mensaje;
-        this.cargar();
+        if (!this.experienciaHtmlPendiente) {
+          this.finalizarGuardado(mensaje);
+          return;
+        }
+
+        const documentoExperiencia = this.experienciaHtmlPendiente;
+        this.seleccionado = {
+          id,
+          titulo: articulo.titulo,
+          publicado_en: new Date().toISOString(),
+          estado: articulo.estado,
+          prioridad: articulo.prioridad,
+          contenido: articulo.contenido ?? this.contenido,
+          contenido_editable: true,
+          archivo_html: articulo.archivo_html ?? null,
+          tiene_experiencia: false,
+          reglas: articulo.reglas,
+          asignaciones: articulo.asignaciones
+        };
+        this.api.guardarExperiencia(id, documentoExperiencia).subscribe({
+          next: () => this.finalizarGuardado(`${mensaje} Experiencia vinculada al artículo.`),
+          error: (error) => {
+            this.guardando = false;
+            console.error('El artículo se guardó, pero no se pudo vincular la experiencia:', error);
+            this.cargar();
+            this.error =
+              'El artículo se guardó, pero no se pudo vincular la experiencia. Puedes volver a pulsar Guardar para reintentar.';
+            this.mensaje = null;
+          }
+        });
       },
       error: (error) => {
         this.guardando = false;
         this.error = error?.error?.mensaje || 'No se pudo guardar el artículo.';
       }
     });
+  }
+
+  private finalizarGuardado(mensaje: string): void {
+    this.guardando = false;
+    this.nuevo();
+    this.mensaje = mensaje;
+    this.cargar();
   }
 
   etiquetaEstado(estado: number): string {

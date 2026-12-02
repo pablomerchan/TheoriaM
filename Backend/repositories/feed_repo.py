@@ -20,6 +20,7 @@ class ArticuloFeed:
     bloques: list[BloqueFeed]
     reglas_segmentacion: dict[str, Any] | None = None
     prioridad: int = 0
+    tiene_experiencia: bool = False
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,12 @@ class FeedRepository(Protocol):
     def obtener_atributos_usuario(self, usuario_id: UUID) -> dict[str, Any]: ...
 
     def listar_publicacion(self) -> list[dict[str, Any]]: ...
+
+    def guardar_experiencia(self, articulo_id: int, html: str) -> None: ...
+
+    def obtener_experiencia_publicada(
+        self, articulo_id: int, menu_id: str
+    ) -> tuple[str, dict[str, Any] | None] | None: ...
 
     def guardar_publicacion(
         self,

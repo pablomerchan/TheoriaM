@@ -63,54 +63,72 @@
     </div>
   </header>
 
-  <div
-    #articleContentViewport
-    class="article-content-viewport"
-    [class.expanded]="contenidoExpandido()"
-  >
-    <div #articleContent class="article-content">
-      @for (bloque of articulo.bloques; track bloque.id) {
-        <section class="article-block" [style.aspect-ratio]="aspectoBloque(bloque)">
-          @defer (on viewport) {
-            @switch (bloque.tipo) {
-              @case ('texto') {
-                <app-block-text
-                  [payload]="bloque.payload"
-                  [menuId]="menuId"
-                  (navegarAArticulo)="navegarAArticulo.emit($event)"
-                />
+  @if (puedeAbrirExperiencia()) {
+    <app-multimedia-html-experience
+      [articuloId]="articulo.id"
+      [menuId]="menuId"
+      [documentoHtml]="articulo.tiene_experiencia ? null : documentoHtmlAutonomo()"
+      (cargaFallida)="mostrarFallbackExperiencia()"
+      (cargaExitosa)="restablecerExperiencia()"
+    />
+  }
+
+  @if (!puedeAbrirExperiencia() || experienciaFallida()) {
+    <div
+      #articleContentViewport
+      class="article-content-viewport"
+      [class.expanded]="contenidoExpandido()"
+    >
+      <div #articleContent class="article-content">
+        @for (bloque of articulo.bloques; track bloque.id) {
+          @if (esDocumentoExperiencia(bloque)) {
+            <section class="article-block">
+              <div class="text-block article-content-from-experience" [innerHTML]="contenidoLecturaAutonomo(bloque)"></div>
+            </section>
+          } @else {
+            <section class="article-block" [style.aspect-ratio]="aspectoBloque(bloque)">
+            @defer (on viewport) {
+              @switch (bloque.tipo) {
+                @case ('texto') {
+                  <app-block-text
+                    [payload]="bloque.payload"
+                    [menuId]="menuId"
+                    (navegarAArticulo)="navegarAArticulo.emit($event)"
+                  />
+                }
+                @case ('imagen') {
+                  <app-block-image [payload]="bloque.payload" />
+                }
+                @case ('video') {
+                  <app-block-video [payload]="bloque.payload" />
+                }
+                @case ('form') {
+                  <app-block-form [articuloId]="articulo.id" [formId]="formId(bloque)" />
+                }
+                @default {
+                  <p class="unsupported-block" role="status">
+                    {{ texto('feed.block.unavailable') }}
+                  </p>
+                }
               }
-              @case ('imagen') {
-                <app-block-image [payload]="bloque.payload" />
-              }
-              @case ('video') {
-                <app-block-video [payload]="bloque.payload" />
-              }
-              @case ('form') {
-                <app-block-form [articuloId]="articulo.id" [formId]="formId(bloque)" />
-              }
-              @default {
-                <p class="unsupported-block" role="status">
-                  {{ texto('feed.block.unavailable') }}
-                </p>
-              }
+            } @placeholder {
+              <div class="block-placeholder" aria-hidden="true"></div>
+            } @loading (minimum 100ms) {
+              <p class="block-placeholder" role="status">{{ texto('feed.block.loading') }}</p>
             }
-          } @placeholder {
-            <div class="block-placeholder" aria-hidden="true"></div>
-          } @loading (minimum 100ms) {
-            <p class="block-placeholder" role="status">{{ texto('feed.block.loading') }}</p>
+            </section>
           }
-        </section>
-      }
+        }
+      </div>
     </div>
-  </div>
-  @if (contenidoExpandible()) {
-    <button
-      class="content-toggle"
-      type="button"
-      [attr.aria-expanded]="contenidoExpandido()"
-      (click)="alternarContenido()"
-    >{{ contenidoExpandido() ? 'Ver menos' : 'Ver más' }}</button>
+    @if (contenidoExpandible()) {
+      <button
+        class="content-toggle"
+        type="button"
+        [attr.aria-expanded]="contenidoExpandido()"
+        (click)="alternarContenido()"
+      >{{ contenidoExpandido() ? 'Ver menos' : 'Ver más' }}</button>
+    }
   }
 
   <section class="article-interactions" [attr.aria-label]="texto('feed.interaction.label')">
@@ -184,4 +202,5 @@
       <p class="interaction-error" role="alert">{{ mensajeError }}</p>
     }
   </section>
+
 </article>

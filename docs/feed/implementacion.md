@@ -166,6 +166,33 @@ al rol `rol_tm_feed_api`. Ejecutar `Backend/scripts/007_feed_archivo_html.sql`
 después del 006 para guardar y mostrar el nombre del archivo HTML de origen de
 cada artículo.
 
+## Experiencias cinematográficas HTML
+
+El administrador del Feed puede generar una experiencia HTML con escenas,
+reproducción, controles de accesibilidad y modo de lectura. La primera versión
+no incluye narración, subtítulos ni pantalla completa. La vista previa o descarga
+prepara el documento, pero para asociarlo al artículo hay que guardar el artículo
+desde el mismo formulario. Si cambia el título o el contenido después de generar
+la experiencia, hay que generarla otra vez. Si falla el guardado de la
+experiencia después de guardar el artículo, el formulario conserva el documento
+para reintentar sin crear un artículo duplicado.
+
+El Feed muestra automáticamente la experiencia dentro del artículo cuando hay
+un documento HTML vinculado. También reconoce documentos HTML autónomos que se
+hayan pegado como contenido: muestra el HTML completo en el reproductor y
+conserva el texto extraído como alternativa si falla su carga. Para experiencias
+vinculadas, el texto normal del artículo también queda disponible como
+alternativa ante un error. El frontend recupera el documento vinculado con la
+sesión autenticada y lo ejecuta en un `iframe` aislado, manteniendo el Feed
+Angular y sus controles. Las imágenes y la música siguen cargándose desde sus
+URLs externas, por lo que el documento no es completamente offline.
+
+Para habilitar esta función en una base existente, ejecutar
+`Backend/scripts/008_feed_multimedia_experiencia.sql` después de
+`Backend/scripts/007_feed_archivo_html.sql`. La migración crea el
+almacenamiento del documento y los procedimientos de guardado y consulta; el
+rol de API ya tiene permiso de ejecución sobre el esquema `tm_feed`.
+
 ## FrontEnd: Fase 5
 
 `BlockVideoComponent` reserva su relación de aspecto, usa poster y

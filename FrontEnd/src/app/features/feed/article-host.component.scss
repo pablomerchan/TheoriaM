@@ -229,6 +229,37 @@
   line-height: 1.9;
 }
 
+:host ::ng-deep .article-content-from-experience > :first-child {
+  margin-top: 0;
+}
+
+:host ::ng-deep .article-content-from-experience p {
+  margin: 0 0 1.5em;
+  line-height: 1.9;
+}
+
+:host ::ng-deep .article-content-from-experience h2,
+:host ::ng-deep .article-content-from-experience h3 {
+  margin: 1.8em 0 0.75em;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:host ::ng-deep .article-content-from-experience img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2em auto;
+  border-radius: 0.5rem;
+}
+
+:host ::ng-deep .article-content-from-experience blockquote {
+  margin: 1.8em 0;
+  padding: 0.35em 0 0.35em 1.2em;
+  border-left: 3px solid var(--article-quote-border, #98764a);
+}
+
 .content-toggle {
   justify-self: start;
   padding: 0.2rem 0;

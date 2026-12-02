@@ -32,9 +32,17 @@ class RepositorioFeedFalso:
         self.atributos: dict[str, object] = {}
         self.interacciones: dict[int, InteraccionesFeed] = {}
         self.interacciones_solicitadas: tuple[list[int], UUID] | None = None
+        self.experiencia: tuple[str, dict[str, object] | None] | None = None
+        self.experiencia_solicitada: tuple[int, str] | None = None
 
     def obtener_atributos_usuario(self, usuario_id: UUID) -> dict[str, object]:
         return self.atributos
+
+    def obtener_experiencia_publicada(
+        self, articulo_id: int, menu_id: str
+    ) -> tuple[str, dict[str, object] | None] | None:
+        self.experiencia_solicitada = (articulo_id, menu_id)
+        return self.experiencia
 
     def listar_menu(self) -> list[OpcionMenuFeed]:
         return self.menu
@@ -121,6 +129,34 @@ def test_listar_devuelve_solo_limite_y_cursor_de_ultima_entrega() -> None:
         articulos[1].id,
     )
     assert repository.argumentos == (None, None, None, 50, "inicio")
+
+
+def test_obtener_experiencia_respeta_segmentacion_y_menu() -> None:
+    repository = RepositorioFeedFalso([])
+    repository.experiencia = (
+        "<!doctype html><html></html>",
+        {
+            "modo": "todos",
+            "condiciones": [
+                {"atributo": "perfil.edad", "operador": "gte", "valor": 18}
+            ],
+        },
+    )
+    repository.atributos["perfil.edad"] = 20
+    service = FeedService(repository)
+    usuario_id = UUID("00000000-0000-0000-0000-000000000001")
+
+    documento = service.obtener_experiencia(
+        articulo_id=7,
+        usuario_id=usuario_id,
+        menu_id="consejos",
+    )
+
+    assert documento == "<!doctype html><html></html>"
+    assert repository.experiencia_solicitada == (7, "consejos")
+
+    repository.atributos["perfil.edad"] = 17
+    assert service.obtener_experiencia(7, usuario_id, menu_id="consejos") is None
 
 
 def test_listar_entrega_al_repositorio_el_menu_seleccionado() -> None:

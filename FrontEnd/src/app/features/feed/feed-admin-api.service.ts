@@ -24,6 +24,7 @@ export interface ArticuloAdministrableFeed {
   contenido: string;
   contenido_editable: boolean;
   archivo_html: string | null;
+  tiene_experiencia: boolean;
   reglas: ReglasFeed | null;
   asignaciones: AsignacionMenuFeed[];
 }
@@ -66,6 +67,13 @@ export class FeedAdminApiService {
     return this.api.put<{ id: number }>(
       `v1/feed/admin/articulos/${id}`,
       articulo
+    );
+  }
+
+  guardarExperiencia(articuloId: number, documentoHtml: string): Observable<{ id: number; tiene_experiencia: boolean }> {
+    return this.api.put<{ id: number; tiene_experiencia: boolean }>(
+      `v1/feed/admin/articulos/${articuloId}/experiencia`,
+      { documento_html: documentoHtml }
     );
   }
 }

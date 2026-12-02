@@ -1,0 +1,19 @@
+<section class="experience-player" aria-label="Experiencia multimedia">
+  @if (cargando()) {
+    <p class="experience-status" role="status">Cargando experiencia…</p>
+  } @else if (error(); as mensajeError) {
+    <div class="experience-error" role="alert">
+      <p>{{ mensajeError }}</p>
+      <button type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (documentoSrcdoc(); as documento) {
+    <iframe
+      [srcdoc]="documento"
+      title="Experiencia cinematográfica del artículo"
+      sandbox="allow-scripts"
+      allow="autoplay"
+      (load)="informarCargaExitosa()"
+      (error)="informarErrorDeCarga()"
+    ></iframe>
+  }
+</section>

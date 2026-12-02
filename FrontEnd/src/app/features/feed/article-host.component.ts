@@ -27,6 +27,7 @@ import { BlockImageComponent } from './blocks/block-image.component';
 import { BlockTextComponent } from './blocks/block-text.component';
 import { BlockVideoComponent } from './blocks/block-video.component';
 import { BlockFormComponent } from './blocks/block-form.component';
+import { MultimediaHtmlExperienceComponent } from './multimedia/multimedia-html-experience.component';
 
 const DEFAULT_FONT_SIZE = 20;
 const MIN_FONT_SIZE = 16;
@@ -43,6 +44,7 @@ const FONT_SIZE_STORAGE_KEY = 'theoriam.feed.article-font-size';
     BlockTextComponent,
     BlockVideoComponent,
     BlockFormComponent,
+    MultimediaHtmlExperienceComponent
   ],
   templateUrl: './article-host.component.html',
   styleUrl: './article-host.component.scss',
@@ -78,7 +80,9 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
   readonly actualizandoMeGusta = signal(false);
   readonly enviandoComentario = signal(false);
   readonly errorInteraccion = signal<string | null>(null);
+  readonly experienciaFallida = signal(false);
 
+  private readonly contenidoLecturaCache = new WeakMap<BloqueFeed, string>();
   private progressObserver?: IntersectionObserver;
   private contentResizeObserver?: ResizeObserver;
   private contentMutationObserver?: MutationObserver;
@@ -137,6 +141,7 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
     if (changes['articulo']) {
       this.contenidoExpandido.set(false);
       this.contenidoExpandible.set(false);
+      this.experienciaFallida.set(false);
       this.interacciones.set({
         me_gusta: this.articulo.me_gusta,
         total_me_gusta: this.articulo.total_me_gusta,
@@ -170,6 +175,64 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
 
   alternarModoLectura(): void {
     this.modoLectura.update((activo) => !activo);
+  }
+
+  puedeAbrirExperiencia(): boolean {
+    return this.articulo.tiene_experiencia || this.documentoHtmlAutonomo() !== null;
+  }
+
+  esDocumentoExperiencia(bloque: BloqueFeed): boolean {
+    return (
+      bloque.tipo === 'texto' &&
+      this.contieneDocumentoHtmlAutonomo(bloque.payload['contenido'])
+    );
+  }
+
+  contenidoLecturaAutonomo(bloque: BloqueFeed): string {
+    const enCache = this.contenidoLecturaCache.get(bloque);
+    if (enCache !== undefined) {
+      return enCache;
+    }
+
+    const contenido = bloque.payload['contenido'];
+    if (!this.contieneDocumentoHtmlAutonomo(contenido) || typeof DOMParser === 'undefined') {
+      return '';
+    }
+
+    const documento = new DOMParser().parseFromString(contenido, 'text/html');
+    const lectura = documento.querySelector('.reading article, #reading article');
+    lectura?.querySelector('h1')?.remove();
+    lectura?.querySelector('.eyebrow')?.remove();
+    const html = lectura?.innerHTML ?? '';
+    this.contenidoLecturaCache.set(bloque, html);
+    return html;
+  }
+
+  mostrarFallbackExperiencia(): void {
+    this.experienciaFallida.set(true);
+    this.programarMedicionContenido();
+  }
+
+  restablecerExperiencia(): void {
+    this.experienciaFallida.set(false);
+  }
+
+  documentoHtmlAutonomo(): string | null {
+    const bloque = this.articulo.bloques.find(
+      (item) =>
+        item.tipo === 'texto' &&
+        this.contieneDocumentoHtmlAutonomo(item.payload['contenido'])
+    );
+    const contenido = bloque?.payload['contenido'];
+    return typeof contenido === 'string' ? contenido : null;
+  }
+
+  private contieneDocumentoHtmlAutonomo(contenido: unknown): contenido is string {
+    return (
+      typeof contenido === 'string' &&
+      /^\s*<!doctype\s+html\b/i.test(contenido) &&
+      /<html\b/i.test(contenido)
+    );
   }
 
   alternarContenido(): void {

@@ -1,0 +1,151 @@
+<div
+  class="experience-root"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Experiencia multimedia del artículo"
+>
+  <header class="experience-topbar">
+    <button class="topbar-button brand-button" type="button" (click)="cambiarModo('experience')">
+      <span aria-hidden="true">✦</span>
+      <span>{{ articulo.titulo }}</span>
+    </button>
+    <nav class="mode-switch" aria-label="Modo de visualización">
+      <button
+        type="button"
+        [class.active]="modo() === 'experience'"
+        [attr.aria-pressed]="modo() === 'experience'"
+        (click)="cambiarModo('experience')"
+      >Experiencia</button>
+      <button
+        type="button"
+        [class.active]="modo() === 'reading'"
+        [attr.aria-pressed]="modo() === 'reading'"
+        (click)="cambiarModo('reading')"
+      >Lectura</button>
+    </nav>
+    <div class="topbar-actions">
+      <button class="icon-button" type="button" aria-label="Salir de la experiencia" title="Salir" (click)="salir()">×</button>
+    </div>
+  </header>
+
+  @if (modo() === 'reading') {
+    <main class="experience-reading">
+      <article>
+        <p class="reading-kicker">Artículo completo</p>
+        <h1>{{ articulo.titulo }}</h1>
+        @for (bloque of articulo.bloques; track bloque.id) {
+          @switch (bloque.tipo) {
+            @case ('texto') {
+              <app-block-text [payload]="bloque.payload" [menuId]="menuId" />
+            }
+            @case ('imagen') {
+              <app-block-image [payload]="bloque.payload" />
+            }
+            @case ('video') {
+              <app-block-video [payload]="bloque.payload" />
+            }
+            @case ('form') {
+              <app-block-form [articuloId]="articulo.id" [formId]="$any(bloque.payload['formId'])" />
+            }
+          }
+        }
+      </article>
+    </main>
+  } @else if (escenaActual(); as escena) {
+    <main
+      class="scene-stage"
+      [class.scene-quote]="escena.layout === 'quote'"
+      [class.scene-minimal]="escena.layout === 'minimal'"
+      [class.scene-split]="escena.layout === 'split'"
+      [attr.aria-live]="estado() === 'PLAYING' ? 'polite' : 'off'"
+    >
+      @if (escena.image && !escenaFallida()) {
+        <img
+          class="scene-image"
+          [src]="escena.image"
+          [alt]="escena.imageAlt ?? ''"
+          (error)="onImageError()"
+        />
+      } @else {
+        <div class="scene-placeholder" aria-hidden="true"></div>
+      }
+      <div class="scene-overlay" aria-hidden="true"></div>
+      <section class="scene-content" [attr.data-animation]="escena.animation">
+        @if (escena.type === 'cover') {
+          <p class="scene-kicker">{{ escena.subtitle }}</p>
+          <h1>{{ escena.title }}</h1>
+          @if (escena.text) {
+            <p class="scene-summary">{{ escena.text }}</p>
+          }
+          @if (escena.highlights) {
+            <div class="scene-tags">
+              @for (destacado of escena.highlights; track destacado) {
+                <span>{{ destacado }}</span>
+              }
+            </div>
+          }
+          @if (estado() === 'IDLE') {
+            <button class="begin-button" type="button" (click)="comenzar()">Comenzar experiencia</button>
+          }
+        } @else if (escena.type === 'quote') {
+          <p class="scene-kicker">{{ escena.title }}</p>
+          <blockquote>{{ escena.subtitle }}</blockquote>
+          @if (escena.text) {
+            <p class="scene-summary">{{ escena.text }}</p>
+          }
+        } @else if (escena.type === 'comparison') {
+          <p class="scene-kicker">{{ escena.title }}</p>
+          <h2>{{ escena.subtitle }}</h2>
+          <p class="scene-summary">{{ escena.text }}</p>
+        } @else {
+          <p class="scene-kicker">{{ escena.title }}</p>
+          @if (escena.subtitle) {
+            <h2>{{ escena.subtitle }}</h2>
+          }
+          @if (escena.text) {
+            <p class="scene-summary">{{ escena.text }}</p>
+          }
+          @if (escena.highlights) {
+            <div class="scene-tags">
+              @for (destacado of escena.highlights; track destacado) {
+                <span>{{ destacado }}</span>
+              }
+            </div>
+          }
+        }
+      </section>
+
+    </main>
+
+    <footer class="experience-controls" aria-label="Controles de reproducción">
+      <button type="button" class="control-button slide-navigation-button" aria-label="Diapositiva anterior" title="Anterior" (click)="anterior()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"></path><path d="m19 5-7 7 7 7V5z"></path></svg>
+      </button>
+      <button type="button" class="control-button slide-navigation-button" aria-label="Siguiente diapositiva" title="Siguiente" (click)="siguiente()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"></path><path d="m5 5 7 7-7 7V5z"></path></svg>
+      </button>
+      <button type="button" class="control-button slide-navigation-button" aria-label="Ir a la primera diapositiva" title="Inicio" (click)="irAlInicio()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v12h14V9"></path><path d="M9 21v-7h6v7"></path></svg>
+      </button>
+
+      <div class="progress-region">
+        <button
+          type="button"
+          class="progress-track"
+          aria-label="Seleccionar una escena"
+          [attr.aria-valuenow]="progresoGlobal().toFixed(0)"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          role="progressbar"
+          (click)="siguiente()"
+        >
+          <span [style.width.%]="progresoGlobal()"></span>
+        </button>
+      </div>
+
+      <span class="scene-counter">{{ (indice() + 1).toString().padStart(2, '0') }} / {{ escenas().length.toString().padStart(2, '0') }}</span>
+
+      <button type="button" class="control-button compact" [class.active]="musicEnabled()" [attr.aria-pressed]="musicEnabled()" aria-label="Música ambiental" title="Música no disponible en esta entrega" [disabled]="true" (click)="alternarMusica()">♫</button>
+    </footer>
+  }
+</div>

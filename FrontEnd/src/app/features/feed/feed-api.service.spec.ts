@@ -69,6 +69,22 @@ describe('FeedApiService', () => {
     request.flush([{ id: 17, titulo: 'Artículo recomendado' }]);
   });
 
+  it('recupera como texto la experiencia del artículo y envía el menú', () => {
+    let documento = '';
+    TestBed.inject(FeedApiService)
+      .obtenerExperiencia(17, 'consejos')
+      .subscribe((html) => (documento = html));
+
+    const request = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}/v1/feed/articulos/17/experiencia?menu=consejos`
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('text');
+    request.flush('<!doctype html><html></html>');
+
+    expect(documento).toContain('<html>');
+  });
+
   it('alternar Me gusta envía la solicitud para el artículo', () => {
     TestBed.inject(FeedApiService).alternarMeGusta(17).subscribe();
 

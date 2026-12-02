@@ -15,6 +15,13 @@ export class ApiClientService {
     return this.http.get<T>(this.url(path), params ? { params } : {});
   }
 
+  getText(path: string, params?: HttpParams): Observable<string> {
+    return this.http.get(this.url(path), {
+      ...(params ? { params } : {}),
+      responseType: 'text'
+    });
+  }
+
   post<T>(path: string, body: unknown): Observable<T> {
     return this.http.post<T>(this.url(path), body);
   }
