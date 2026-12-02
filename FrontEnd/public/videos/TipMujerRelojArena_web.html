@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tip Mujer Reloj de Arena</title>
+    <style>
+        html,
+        body {
+            width: 100%;
+            margin: 0;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <video
+        id="miVideo"
+        controls
+        playsinline
+        preload="metadata">
+
+        <source src="/videos/TipMujerRelojArena_web.mp4" type="video/mp4">
+
+        Tu navegador no admite la reproducción de video.
+    </video>
+
+    <script>
+        const video = document.getElementById('miVideo');
+        const source = video.querySelector('source');
+        if (document.baseURI.startsWith('file:')) {
+            source.src = 'TipMujerRelojArena_web.mp4';
+        }
+        video.autoplay = false;
+        video.pause();
+
+        video.addEventListener('error', (e) => {
+            console.error('Error al cargar el video:', e);
+        });
+    </script>
+</body>
+</html>

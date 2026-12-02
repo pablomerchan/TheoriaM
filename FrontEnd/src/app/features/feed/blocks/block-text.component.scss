@@ -94,6 +94,10 @@
   border-radius: 0.5rem;
 }
 
+:host ::ng-deep .text-block video {
+  width: 100%;
+}
+
 :host ::ng-deep .text-block figure {
   margin: 2em 0;
 }
