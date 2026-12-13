@@ -69,11 +69,4 @@ export class FeedAdminApiService {
       articulo
     );
   }
-
-  guardarExperiencia(articuloId: number, documentoHtml: string): Observable<{ id: number; tiene_experiencia: boolean }> {
-    return this.api.put<{ id: number; tiene_experiencia: boolean }>(
-      `v1/feed/admin/articulos/${articuloId}/experiencia`,
-      { documento_html: documentoHtml }
-    );
-  }
 }

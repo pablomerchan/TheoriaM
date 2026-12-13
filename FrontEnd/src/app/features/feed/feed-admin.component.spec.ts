@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { afterEach, vi } from 'vitest';
 
 import { FeedAdminComponent } from './feed-admin.component';
@@ -14,7 +14,6 @@ describe('FeedAdminComponent', () => {
     listarMenus: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
-    guardarExperiencia: ReturnType<typeof vi.fn>;
   };
 
   afterEach(() => {
@@ -33,8 +32,7 @@ describe('FeedAdminComponent', () => {
         criterio_filtro: null
       }])),
       crear: vi.fn(() => of({ id: 1 })),
-      actualizar: vi.fn(() => of({ id: 1 })),
-      guardarExperiencia: vi.fn(() => of({ id: 1, tiene_experiencia: true }))
+      actualizar: vi.fn(() => of({ id: 1 }))
     };
     await TestBed.configureTestingModule({
       imports: [FeedAdminComponent],
@@ -61,6 +59,8 @@ describe('FeedAdminComponent', () => {
       editor.querySelector('input[placeholder="Los colores que más te favorecen.html"]')
     ).toBeNull();
     expect(editor.querySelector('input[type="file"]')).not.toBeNull();
+    expect(editor.textContent).not.toContain('Crear experiencia cinematográfica');
+    expect(editor.textContent).toContain('Insertar índice de artículos');
   });
 
   it('carga el HTML seleccionado desde el equipo en el contenido', () => {
@@ -210,68 +210,5 @@ describe('FeedAdminComponent', () => {
 
     expect(api.crear).not.toHaveBeenCalled();
     expect(component.error).toContain('número entero');
-  });
-
-  it('guarda y vincula la experiencia generada después de crear el artículo', () => {
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:experiencia');
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    const component = fixture.componentInstance;
-    component.titulo = 'Historia de prueba';
-    component.contenido = '<p>Una escena.</p>';
-
-    component.previsualizarExperienciaHtml();
-    component.estado = 1;
-    component.guardar();
-
-    expect(api.crear).toHaveBeenCalled();
-    expect(api.guardarExperiencia).toHaveBeenCalledWith(
-      1,
-      expect.stringContaining('Historia de prueba')
-    );
-    expect(component.experienciaPendiente).toBe(false);
-    expect(component.mensaje).toContain('Experiencia vinculada');
-  });
-
-  it('no guarda si el contenido cambió luego de preparar la experiencia', () => {
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:experiencia');
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    const component = fixture.componentInstance;
-    component.titulo = 'Historia de prueba';
-    component.contenido = '<p>Una escena.</p>';
-    component.previsualizarExperienciaHtml();
-    component.contenido = '<p>Otra escena.</p>';
-
-    component.guardar();
-
-    expect(api.crear).not.toHaveBeenCalled();
-    expect(component.error).toContain('Genera de nuevo');
-  });
-
-  it('conserva la experiencia y permite reintentar si falla su vinculación', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:experiencia');
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    api.guardarExperiencia.mockReturnValueOnce(
-      throwError(() => new Error('Servicio no disponible'))
-    );
-    const component = fixture.componentInstance;
-    component.titulo = 'Historia de prueba';
-    component.contenido = '<p>Una escena.</p>';
-    component.previsualizarExperienciaHtml();
-
-    component.guardar();
-
-    expect(component.experienciaPendiente).toBe(true);
-    expect(component.error).toContain('Puedes volver a pulsar Guardar');
-
-    component.guardar();
-
-    expect(api.crear).toHaveBeenCalledTimes(1);
-    expect(api.actualizar).toHaveBeenCalledWith(
-      1,
-      expect.objectContaining({ titulo: 'Historia de prueba' })
-    );
-    expect(api.guardarExperiencia).toHaveBeenCalledTimes(2);
-    expect(component.experienciaPendiente).toBe(false);
   });
 });
