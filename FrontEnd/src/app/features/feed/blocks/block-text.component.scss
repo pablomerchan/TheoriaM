@@ -13,6 +13,33 @@
   line-height: 1.9;
 }
 
+.cinema-mode-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.cinema-mode-toggle {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--article-border-color, #d9dde3);
+  border-radius: 999px;
+  color: var(--article-text-color, #20242a);
+  background: var(--article-surface, #fff);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cinema-mode-toggle:hover {
+  background: var(--article-soft-surface, #f5f3ef);
+}
+
+.cinema-mode-toggle:focus-visible {
+  outline: 3px solid #315ca8;
+  outline-offset: 2px;
+}
+
 :host ::ng-deep .text-block :first-child {
   margin-top: 0;
 }
@@ -96,6 +123,16 @@
 
 :host ::ng-deep .text-block video {
   width: 100%;
+  max-width: min(100%, 360px);
+  max-height: 55vh;
+  object-fit: contain;
+}
+
+:host ::ng-deep .text-block.cinema-mode video {
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 75vh !important;
+  background: transparent;
 }
 
 :host ::ng-deep .text-block figure {

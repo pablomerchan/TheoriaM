@@ -40,6 +40,8 @@ export const FEED_MOCK_CONTRACT: ContratoFeed = {
     'feed.block.image.invalid': 'La imagen no tiene una descripción o dimensiones válidas.',
     'feed.video.captions': 'Subtítulos',
     'feed.video.transcript': 'Transcripción',
+    'feed.video.cinemaMode': 'Modo cine',
+    'feed.video.cinemaMode.exit': 'Salir del modo cine',
     'feed.video.accessibilityMissing': 'Este video aún no tiene subtítulos ni transcripción.',
     'feed.video.invalid': 'El video no tiene una URL o dimensiones válidas.',
     'feed.form.status.pending': 'Cambios pendientes de guardar.',

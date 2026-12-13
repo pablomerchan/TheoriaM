@@ -52,6 +52,35 @@ describe('BlockTextComponent', () => {
     expect(video.querySelector('source')?.getAttribute('src')).toBe(
       '/videos/TipMujerRelojArena_web.mp4'
     );
+
+    const cinemaToggle = fixture.nativeElement.querySelector(
+      '.cinema-mode-toggle'
+    ) as HTMLButtonElement;
+    expect(cinemaToggle).not.toBeNull();
+    expect(cinemaToggle.getAttribute('aria-pressed')).toBe('false');
+    expect(cinemaToggle.textContent).toContain('feed.video.cinemaMode');
+
+    cinemaToggle.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.text-block').classList).toContain('cinema-mode');
+    expect(cinemaToggle.getAttribute('aria-pressed')).toBe('true');
+    expect(cinemaToggle.textContent).toContain('feed.video.cinemaMode.exit');
+
+    cinemaToggle.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.text-block').classList).not.toContain(
+      'cinema-mode'
+    );
+    expect(cinemaToggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('no muestra la opción de modo cine cuando el bloque no contiene video', () => {
+    fixture.componentRef.setInput('payload', { contenido: '<p>Solo texto</p>' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.cinema-mode-toggle')).toBeNull();
   });
 
   it('reemplaza el marcador del editor con el índice del menú actual', () => {
