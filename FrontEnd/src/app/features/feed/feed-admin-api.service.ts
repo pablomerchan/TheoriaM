@@ -69,4 +69,8 @@ export class FeedAdminApiService {
       articulo
     );
   }
+
+  eliminar(id: number): Observable<void> {
+    return this.api.delete<void>(`v1/feed/admin/articulos/${id}`);
+  }
 }

@@ -23,8 +23,8 @@ class SqlServerCaracteristicasRepository:
                 return {
                     "sexo": row[0],
                     "color_piel": row[1],
-                    "peso_kg": float(row[2]),
-                    "estatura_cm": float(row[3]),
+                    "peso_kg": float(row[2]) if row[2] is not None else None,
+                    "estatura_cm": float(row[3]) if row[3] is not None else None,
                     "color_cabello": row[4],
                 }
             finally:

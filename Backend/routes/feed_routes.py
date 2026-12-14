@@ -443,6 +443,43 @@ def actualizar_articulo_feed(
         ) from error
 
 
+@router.delete(
+    "/feed/admin/articulos/{articulo_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"model": ErrorRespuesta},
+        403: {"model": ErrorRespuesta},
+        404: {"model": ErrorRespuesta},
+        503: {"model": ErrorRespuesta},
+    },
+)
+def eliminar_articulo_feed(
+    articulo_id: int,
+    _: UsuarioActual = Depends(get_editor_feed),
+) -> None:
+    try:
+        feed_repository.eliminar_articulo(articulo_id)
+    except ErrorArticuloFeedNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "codigo": "articulo_feed_no_encontrado",
+                "mensaje": "No se encontró el artículo del Feed.",
+                "detalle": None,
+            },
+        ) from error
+    except ErrorDatosFeed as error:
+        logger.exception("No fue posible eliminar el artículo del feed.")
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "codigo": "error_publicacion_feed",
+                "mensaje": "No fue posible eliminar el artículo.",
+                "detalle": None,
+            },
+        ) from error
+
+
 @router.put(
     "/feed/admin/articulos/{articulo_id}/experiencia",
     responses={

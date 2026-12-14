@@ -97,7 +97,10 @@ export class IniciarSesionComponent implements OnInit {
         );
 
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const rutaReturnUrl = returnUrl?.split(/[?#]/, 1)[0];
+        const redireccionPorPerfil = rutaReturnUrl === '/cf' || rutaReturnUrl === '/feed';
         const destino = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')
+          && !redireccionPorPerfil
           ? returnUrl
           : respuesta.redirectTo ?? '/';
         this.router.navigateByUrl(destino);
@@ -105,6 +108,11 @@ export class IniciarSesionComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error al iniciar sesión:', error);
+        if (error.status === 404) {
+          void this.router.navigate(['/nu']);
+          this.enviando = false;
+          return;
+        }
         this.error = this.formulario?.textos['error_envio'] ?? 'No fue posible iniciar sesión.';
         this.enviando = false;
       }

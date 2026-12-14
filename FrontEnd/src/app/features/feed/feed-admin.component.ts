@@ -66,6 +66,7 @@ export class FeedAdminComponent implements OnInit {
 
   articulos: ArticuloAdministrableFeed[] = [];
   menusFeed: OpcionMenuFeed[] = [];
+  menuFiltro = '';
   asignaciones: AsignacionMenuFeed[] = [{ menu_id: 'inicio', orden: 0 }];
   errorMenus: string | null = null;
   seleccionado: ArticuloAdministrableFeed | null = null;
@@ -80,6 +81,7 @@ export class FeedAdminComponent implements OnInit {
   condiciones: CondicionFormulario[] = [];
   cargando = false;
   guardando = false;
+  eliminando = false;
   error: string | null = null;
   mensaje: string | null = null;
 
@@ -90,6 +92,15 @@ export class FeedAdminComponent implements OnInit {
 
   get indiceArticulosIncluido(): boolean {
     return this.contenido.includes(MARCADOR_INDICE_FEED);
+  }
+
+  get articulosFiltrados(): ArticuloAdministrableFeed[] {
+    if (!this.menuFiltro) {
+      return this.articulos;
+    }
+    return this.articulos.filter((articulo) =>
+      articulo.asignaciones.some((asignacion) => asignacion.menu_id === this.menuFiltro)
+    );
   }
 
   insertarIndiceArticulos(): void {
@@ -388,6 +399,33 @@ export class FeedAdminComponent implements OnInit {
       error: (error) => {
         this.guardando = false;
         this.error = error?.error?.mensaje || 'No se pudo guardar el artículo.';
+      }
+    });
+  }
+
+  eliminar(articulo: ArticuloAdministrableFeed): void {
+    if (
+      this.eliminando ||
+      !window.confirm(`¿Eliminar el artículo "${articulo.titulo}"? Esta acción no se puede deshacer.`)
+    ) {
+      return;
+    }
+
+    this.eliminando = true;
+    this.error = null;
+    this.mensaje = null;
+    this.api.eliminar(articulo.id).subscribe({
+      next: () => {
+        this.articulos = this.articulos.filter((item) => item.id !== articulo.id);
+        this.eliminando = false;
+        if (this.seleccionado?.id === articulo.id) {
+          this.nuevo();
+        }
+        this.mensaje = 'Artículo eliminado.';
+      },
+      error: (error) => {
+        this.eliminando = false;
+        this.error = error?.error?.mensaje || 'No se pudo eliminar el artículo.';
       }
     });
   }

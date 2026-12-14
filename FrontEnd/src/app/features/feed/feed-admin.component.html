@@ -17,12 +17,24 @@
         <h2>Artículos del Feed</h2>
         <button type="button" class="secondary" (click)="nuevo()">Nuevo</button>
       </div>
+      <label>
+        Filtrar por menú
+        <select [(ngModel)]="menuFiltro">
+          <option value="">Todos los menús</option>
+          <option *ngFor="let menu of menusFeed" [value]="menu.id">
+            {{ menu.etiqueta }}
+          </option>
+        </select>
+      </label>
       <p *ngIf="cargando">Cargando artículos…</p>
       <p *ngIf="!cargando && articulos.length === 0" class="empty">
         Aún no hay artículos. Crea uno para publicarlo en el Feed.
       </p>
+      <p *ngIf="!cargando && articulos.length > 0 && articulosFiltrados.length === 0" class="empty">
+        No hay artículos asignados a este menú.
+      </p>
       <button
-        *ngFor="let articulo of articulos"
+        *ngFor="let articulo of articulosFiltrados"
         type="button"
         class="article-row"
         [class.selected]="seleccionado?.id === articulo.id"
@@ -225,6 +237,15 @@
           {{ guardando ? 'Guardando…' : (estado === 1 ? 'Guardar y publicar' : 'Guardar artículo') }}
         </button>
         <button type="button" class="secondary" (click)="nuevo()">Limpiar</button>
+        <button
+          *ngIf="seleccionado"
+          type="button"
+          class="remove-condition"
+          [disabled]="eliminando || guardando || cargandoHtml"
+          (click)="eliminar(seleccionado)"
+        >
+          {{ eliminando ? 'Eliminando…' : 'Eliminar artículo' }}
+        </button>
       </div>
     </section>
   </div>

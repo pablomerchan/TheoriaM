@@ -11,7 +11,10 @@ from routes.feed_routes import (
     GuardarExperienciaFeedEntrada,
 )
 from routes import feed_routes
-from repositories.sql_server_feed_repo import _fetch_result_set
+from repositories.sql_server_feed_repo import (
+    ErrorArticuloFeedNoEncontrado,
+    _fetch_result_set,
+)
 from services.auth_dependencies import UsuarioActual
 from services.feed_admin_dependencies import get_editor_feed
 
@@ -232,6 +235,34 @@ def test_editor_feed_acepta_id_autorizado(monkeypatch: pytest.MonkeyPatch) -> No
     )
 
     assert get_editor_feed(usuario) == usuario
+
+
+def test_eliminar_articulo_feed_invoca_repositorio(monkeypatch: pytest.MonkeyPatch) -> None:
+    eliminados: list[int] = []
+
+    class Repositorio:
+        def eliminar_articulo(self, articulo_id: int) -> None:
+            eliminados.append(articulo_id)
+
+    monkeypatch.setattr(feed_routes, "feed_repository", Repositorio())
+
+    assert feed_routes.eliminar_articulo_feed(12) is None
+    assert eliminados == [12]
+
+
+def test_eliminar_articulo_feed_devuelve_404_si_no_existe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Repositorio:
+        def eliminar_articulo(self, articulo_id: int) -> None:
+            raise ErrorArticuloFeedNoEncontrado
+
+    monkeypatch.setattr(feed_routes, "feed_repository", Repositorio())
+
+    with pytest.raises(HTTPException) as error:
+        feed_routes.eliminar_articulo_feed(12)
+
+    assert error.value.status_code == 404
 
 
 def test_busqueda_archivos_feed_lista_solo_html_ordenados(

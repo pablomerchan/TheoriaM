@@ -2,9 +2,10 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
+import { SessionService } from '../../core/session.service';
 
 interface NuevoUsuarioFormulario {
   titulo: string;
@@ -15,6 +16,9 @@ interface NuevoUsuarioFormulario {
 interface NuevoUsuarioRespuesta {
   id: string;
   estado: string;
+  token: string;
+  redirectTo: string;
+  seudonimo: string;
 }
 
 function validarCoincidenciaContrasenas(control: AbstractControl): ValidationErrors | null {
@@ -55,6 +59,8 @@ function validarFechaNacimiento(control: AbstractControl): ValidationErrors | nu
 export class NuevoUsuarioComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly sessionService = inject(SessionService);
   private readonly apiUrl = `${environment.apiBaseUrl}/nuevo-usuario`;
 
   readonly form = this.formBuilder.group({
@@ -124,9 +130,13 @@ export class NuevoUsuarioComponent implements OnInit {
       contrasena: valores.contrasena,
       confirmar_contrasena: valores.confirmar_contrasena
     }).subscribe({
-      next: () => {
+      next: (respuesta) => {
+        this.sessionService.establecerSesion(
+          respuesta.token,
+          { id: respuesta.id, seudonimo: respuesta.seudonimo }
+        );
         this.enviado = true;
-        this.form.reset();
+        void this.router.navigateByUrl(respuesta.redirectTo);
         this.enviando = false;
       },
       error: (error) => {

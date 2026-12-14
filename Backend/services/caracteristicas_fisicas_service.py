@@ -28,6 +28,21 @@ class CaracteristicasFisicasService:
     def obtener(self, id_reg: str) -> dict[str, Any] | None:
         return self.caracteristicas.obtener(id_reg)
 
+    def esta_completa(self, id_reg: str) -> bool:
+        valores = self.obtener(id_reg)
+        if valores is None:
+            return False
+
+        campos_requeridos = [
+            campo["clave"]
+            for campo in self.contenido.get_campos()
+            if campo["requerido"]
+        ]
+        return bool(campos_requeridos) and all(
+            valores.get(clave) is not None and valores.get(clave) != ""
+            for clave in campos_requeridos
+        )
+
     def guardar(self, id_reg: str, seudonimo: str, valores: dict[str, Any]) -> str:
         campos = self.contenido.get_campos()
         valores_validos: dict[str, Any] = {}

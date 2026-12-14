@@ -27,6 +27,14 @@ def inicializar_contenido_caracteristicas() -> None:
     contenido_repository.inicializar()
 
 
+def caracteristicas_completas(id_reg: str) -> bool:
+    try:
+        return caracteristicas_service.esta_completa(id_reg)
+    except Exception as error:
+        logger.exception("No fue posible verificar las características físicas guardadas.")
+        raise _error_persistencia() from error
+
+
 def _usuario_autenticado(request: Request) -> dict[str, str]:
     session = AuthService.get_authenticated_session(request)
     if session is None:

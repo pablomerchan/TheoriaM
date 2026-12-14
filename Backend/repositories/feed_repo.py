@@ -71,6 +71,8 @@ class FeedRepository(Protocol):
         actualizar_archivo_html: bool,
     ) -> dict[str, Any]: ...
 
+    def eliminar_articulo(self, articulo_id: int) -> None: ...
+
     def listar(
         self,
         cursor_prioridad: int | None,

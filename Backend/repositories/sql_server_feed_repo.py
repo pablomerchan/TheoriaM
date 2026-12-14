@@ -257,6 +257,32 @@ class SqlServerFeedRepository(FeedRepository):
             "estado": int(row[3]),
         }
 
+    def eliminar_articulo(self, articulo_id: int) -> None:
+        connection = abrir_conexion("users_database")
+        try:
+            cursor = connection.cursor()
+            try:
+                cursor.execute(
+                    "EXEC [tm_feed].[usp_feed_admin_articulo_eliminar] "
+                    "@articulo_id = ?",
+                    articulo_id,
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise ErrorDatosFeed(
+                        "No se recibió el resultado de eliminar el artículo del feed."
+                    )
+                if not bool(row[0]):
+                    raise ErrorArticuloFeedNoEncontrado
+                connection.commit()
+            finally:
+                cursor.close()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
     def guardar_experiencia(self, articulo_id: int, html: str) -> None:
         connection = abrir_conexion("users_database")
         try:

@@ -14,6 +14,7 @@ describe('FeedAdminComponent', () => {
     listarMenus: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
+    eliminar: ReturnType<typeof vi.fn>;
   };
 
   afterEach(() => {
@@ -32,7 +33,8 @@ describe('FeedAdminComponent', () => {
         criterio_filtro: null
       }])),
       crear: vi.fn(() => of({ id: 1 })),
-      actualizar: vi.fn(() => of({ id: 1 }))
+      actualizar: vi.fn(() => of({ id: 1 })),
+      eliminar: vi.fn(() => of(undefined))
     };
     await TestBed.configureTestingModule({
       imports: [FeedAdminComponent],
@@ -61,6 +63,36 @@ describe('FeedAdminComponent', () => {
     expect(editor.querySelector('input[type="file"]')).not.toBeNull();
     expect(editor.textContent).not.toContain('Crear experiencia cinematográfica');
     expect(editor.textContent).toContain('Insertar índice de artículos');
+  });
+
+  it('filtra los artículos por el menú asignado y muestra todos sin filtro', () => {
+    const component = fixture.componentInstance;
+    const articuloInicio = {
+      id: 1,
+      titulo: 'Artículo de inicio',
+      publicado_en: '2026-01-01',
+      estado: 1 as const,
+      prioridad: 0,
+      contenido: '<p>Inicio</p>',
+      contenido_editable: true,
+      archivo_html: null,
+      tiene_experiencia: false,
+      reglas: null,
+      asignaciones: [{ menu_id: 'inicio', orden: 0 }]
+    };
+    const articuloConsejos = {
+      ...articuloInicio,
+      id: 2,
+      titulo: 'Artículo de consejos',
+      asignaciones: [{ menu_id: 'consejos', orden: 0 }]
+    };
+    component.articulos = [articuloInicio, articuloConsejos];
+
+    component.menuFiltro = 'consejos';
+    expect(component.articulosFiltrados).toEqual([articuloConsejos]);
+
+    component.menuFiltro = '';
+    expect(component.articulosFiltrados).toEqual([articuloInicio, articuloConsejos]);
   });
 
   it('carga el HTML seleccionado desde el equipo en el contenido', () => {
@@ -210,5 +242,56 @@ describe('FeedAdminComponent', () => {
 
     expect(api.crear).not.toHaveBeenCalled();
     expect(component.error).toContain('número entero');
+  });
+
+  it('elimina el artículo seleccionado después de confirmar', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const component = fixture.componentInstance;
+    const articulo = {
+      id: 7,
+      titulo: 'Artículo para eliminar',
+      publicado_en: '2026-01-01',
+      estado: 1 as const,
+      prioridad: 0,
+      contenido: '<p>Contenido</p>',
+      contenido_editable: true,
+      archivo_html: null,
+      tiene_experiencia: false,
+      reglas: null,
+      asignaciones: []
+    };
+    component.articulos = [articulo];
+    component.editar(articulo);
+
+    component.eliminar(articulo);
+
+    expect(api.eliminar).toHaveBeenCalledWith(7);
+    expect(component.articulos).toEqual([]);
+    expect(component.seleccionado).toBeNull();
+    expect(component.mensaje).toBe('Artículo eliminado.');
+  });
+
+  it('no elimina el artículo si se cancela la confirmación', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const component = fixture.componentInstance;
+    const articulo = {
+      id: 7,
+      titulo: 'Artículo',
+      publicado_en: '2026-01-01',
+      estado: 1 as const,
+      prioridad: 0,
+      contenido: '<p>Contenido</p>',
+      contenido_editable: true,
+      archivo_html: null,
+      tiene_experiencia: false,
+      reglas: null,
+      asignaciones: []
+    };
+    component.articulos = [articulo];
+
+    component.eliminar(articulo);
+
+    expect(api.eliminar).not.toHaveBeenCalled();
+    expect(component.articulos).toEqual([articulo]);
   });
 });

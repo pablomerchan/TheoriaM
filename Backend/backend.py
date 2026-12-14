@@ -29,6 +29,7 @@ from services.usuarios_sql_service import (
     registrar_intento_login,
 )
 from routes.caracteristicas_fisicas import (
+    caracteristicas_completas,
     inicializar_contenido_caracteristicas,
     router as caracteristicas_fisicas_router,
 )
@@ -1130,7 +1131,16 @@ def crear_nuevo_usuario(registro: NuevoUsuarioInput):
         raise HTTPException(status_code=409, detail="Ese correo o seudónimo ya están registrados.") from error
     except pyodbc.Error as error:
         raise HTTPException(status_code=503, detail="No fue posible guardar el registro en SQL Server.") from error
-    return {"id": str(usuario_id), "estado": "activo"}
+    token = secrets.token_urlsafe(32)
+    AuthService.register_session(token, str(usuario_id), seudonimo)
+    return {
+        "id": str(usuario_id),
+        "estado": "activo",
+        "token": token,
+        "expires_in": 3600,
+        "redirectTo": "/cf",
+        "seudonimo": seudonimo,
+    }
 
 
 @app.get("/api/iniciar-sesion/formulario")
@@ -1179,7 +1189,7 @@ def iniciar_sesion(registro: IniciarSesionInput, request: Request):
 
     if usuario is None:
         registrar_intento_login(identificador, False, direccion_ip, "Credenciales inválidas.")
-        raise HTTPException(status_code=401, detail="Credenciales inválidas.")
+        raise HTTPException(status_code=404, detail="Usuario no registrado.")
 
     password_hash = hashlib.pbkdf2_hmac(
         "sha256",
@@ -1197,7 +1207,7 @@ def iniciar_sesion(registro: IniciarSesionInput, request: Request):
     return {
         "token": token,
         "expires_in": 3600,
-        "redirectTo": "/cf",
+        "redirectTo": "/feed" if caracteristicas_completas(str(usuario["id"])) else "/cf",
         "id": str(usuario["id"]),
         "seudonimo": usuario["seudonimo"],
     }
