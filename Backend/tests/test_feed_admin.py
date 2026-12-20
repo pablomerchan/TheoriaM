@@ -119,6 +119,27 @@ def test_articulo_admite_prioridad_por_defecto_y_personalizada() -> None:
     assert personalizada.asignaciones == []
 
 
+def test_articulo_admite_contenido_html_hasta_dos_megabytes() -> None:
+    contenido = "x" * 2_000_000
+
+    entrada = GuardarArticuloFeedEntrada(
+        titulo="Artículo HTML extenso",
+        estado=1,
+        contenido=contenido,
+    )
+
+    assert entrada.contenido == contenido
+
+
+def test_articulo_rechaza_contenido_html_mayor_a_dos_megabytes() -> None:
+    with pytest.raises(ValidationError):
+        GuardarArticuloFeedEntrada(
+            titulo="Artículo HTML demasiado extenso",
+            estado=1,
+            contenido="x" * 2_000_001,
+        )
+
+
 def test_articulo_admite_nombre_html_y_rechaza_rutas() -> None:
     entrada = GuardarArticuloFeedEntrada(
         titulo="Artículo",

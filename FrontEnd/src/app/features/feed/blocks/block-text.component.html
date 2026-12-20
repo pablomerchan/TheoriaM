@@ -1,17 +1,5 @@
 @if (segmentos(); as segmentosContenido) {
   <div class="text-block" [class.cinema-mode]="modoCine()">
-    @if (contieneVideo()) {
-      <div class="cinema-mode-controls">
-        <button
-          type="button"
-          class="cinema-mode-toggle"
-          [attr.aria-pressed]="modoCine()"
-          (click)="alternarModoCine()"
-        >
-          {{ textoModoCine() }}
-        </button>
-      </div>
-    }
     @for (segmento of segmentosContenido; track $index) {
       @if (segmento.tipo === 'indice') {
         <app-feed-article-index

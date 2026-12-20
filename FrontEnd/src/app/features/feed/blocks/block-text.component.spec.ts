@@ -41,7 +41,7 @@ describe('BlockTextComponent', () => {
   it('conserva el video HTML y sus controles al mostrar el bloque', () => {
     fixture.componentRef.setInput('payload', {
       contenido:
-        '<video controls playsinline preload="metadata"><source src="/videos/TipMujerRelojArena_web.mp4" type="video/mp4"></video>'
+        '<video controls playsinline preload="metadata"><source src="/videos/TipMujerRelojArena_web.mp4" type="video/mp4"></video><p>Texto después del video</p>'
     });
     fixture.detectChanges();
 
@@ -57,6 +57,7 @@ describe('BlockTextComponent', () => {
       '.cinema-mode-toggle'
     ) as HTMLButtonElement;
     expect(cinemaToggle).not.toBeNull();
+    expect(video.nextElementSibling?.classList).toContain('cinema-mode-controls');
     expect(cinemaToggle.getAttribute('aria-pressed')).toBe('false');
     expect(cinemaToggle.textContent).toContain('feed.video.cinemaMode');
 

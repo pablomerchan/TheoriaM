@@ -1,0 +1,31 @@
+<section class="video-publicacion">
+  <h2>Título del video</h2>
+  <p>Breve introducción o contexto.</p>
+  <p>
+    Para un formato panorámico, usa 1920 × 800. Los videos existentes de 1280 × 720 siguen siendo
+    compatibles.
+  </p>
+
+  <figure>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      width="1920"
+      height="800"
+      poster="/videos/mi-video-portada.jpg"
+    >
+      <source src="/videos/mi-video.mp4" type="video/mp4">
+      <track
+        kind="captions"
+        src="/videos/mi-video-es.vtt"
+        srclang="es"
+        label="Español"
+      >
+      Tu navegador no puede reproducir este video.
+    </video>
+    <figcaption>Descripción breve del video.</figcaption>
+  </figure>
+
+  <p>Texto complementario o transcripción del video.</p>
+</section>

@@ -192,7 +192,7 @@ class AsignacionMenuEntrada(BaseModel):
 
 class GuardarArticuloFeedEntrada(BaseModel):
     titulo: str = Field(min_length=1, max_length=200)
-    contenido: str | None = Field(default=None, max_length=100000)
+    contenido: str | None = Field(default=None, max_length=2_000_000)
     archivo_html: str | None = Field(default=None, max_length=255)
     estado: Literal[0, 1, 2]
     prioridad: int = Field(default=0, ge=-2147483648, le=2147483647)

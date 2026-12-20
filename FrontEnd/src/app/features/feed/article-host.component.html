@@ -3,9 +3,7 @@
   class="feed-article"
   [attr.id]="'feed-article-' + articulo.id"
   tabindex="-1"
-  [class.reading-mode]="modoLectura()"
   [class.dark-contrast]="preferenciasLectura.contrasteOscuro()"
-  [style.--reading-font-size]="tamanoFuente() + 'px'"
   role="article"
   [attr.aria-posinset]="posicion"
   [attr.aria-setsize]="totalArticulos"
@@ -24,43 +22,6 @@
 
   <header class="article-header">
     <h2>{{ articulo.titulo }}</h2>
-    <time [attr.datetime]="articulo.publicado_en">
-      {{ articulo.publicado_en | date: 'dd/MM/yyyy' }}
-    </time>
-    <div class="reading-controls" aria-label="Controles de lectura">
-      <div class="font-controls">
-        <button
-          class="reading-button font-button"
-          type="button"
-          aria-label="Disminuir tamaño de letra"
-          title="Disminuir tamaño de letra"
-          [disabled]="tamanoFuente() <= 16"
-          (click)="disminuirTamanoFuente()"
-        >A−</button>
-        <button
-          class="reading-button font-button"
-          type="button"
-          aria-label="Aumentar tamaño de letra"
-          title="Aumentar tamaño de letra"
-          [disabled]="tamanoFuente() >= 28"
-          (click)="aumentarTamanoFuente()"
-        >A+</button>
-      </div>
-      <div class="reading-view-controls">
-        <button
-          class="reading-button reading-mode-button"
-          type="button"
-          [attr.aria-pressed]="modoLectura()"
-          [attr.aria-label]="modoLectura() ? 'Salir del modo lectura' : 'Activar modo lectura'"
-          [title]="modoLectura() ? 'Salir del modo lectura' : 'Activar modo lectura'"
-          (click)="alternarModoLectura()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M12 6.5c-2.2-1.6-5.3-2-8-1.2v12.2c2.7-.8 5.8-.4 8 1.2m0-12.2c2.2-1.6 5.3-2 8-1.2v12.2c-2.7-.8-5.8-.4-8 1.2m0-12.2v12.2" />
-          </svg>
-        </button>
-      </div>
-    </div>
   </header>
 
   @if (puedeAbrirExperiencia()) {

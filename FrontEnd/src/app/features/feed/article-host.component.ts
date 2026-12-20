@@ -29,11 +29,6 @@ import { BlockVideoComponent } from './blocks/block-video.component';
 import { BlockFormComponent } from './blocks/block-form.component';
 import { MultimediaHtmlExperienceComponent } from './multimedia/multimedia-html-experience.component';
 
-const DEFAULT_FONT_SIZE = 20;
-const MIN_FONT_SIZE = 16;
-const MAX_FONT_SIZE = 28;
-const FONT_SIZE_STORAGE_KEY = 'theoriam.feed.article-font-size';
-
 @Component({
   selector: 'app-article-host',
   standalone: true,
@@ -65,8 +60,6 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
   @ViewChild('articleContentViewport') private articleContentViewport?: ElementRef<HTMLElement>;
   @ViewChild('articleContent') private articleContent?: ElementRef<HTMLElement>;
 
-  readonly tamanoFuente = signal(this.leerTamanoFuente());
-  readonly modoLectura = signal(false);
   readonly contenidoExpandible = signal(false);
   readonly contenidoExpandido = signal(false);
   readonly progresoLectura = signal(0);
@@ -163,18 +156,6 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
 
   texto(clave: string): string {
     return this.contrato.texto(clave);
-  }
-
-  disminuirTamanoFuente(): void {
-    this.establecerTamanoFuente(this.tamanoFuente() - 2);
-  }
-
-  aumentarTamanoFuente(): void {
-    this.establecerTamanoFuente(this.tamanoFuente() + 2);
-  }
-
-  alternarModoLectura(): void {
-    this.modoLectura.update((activo) => !activo);
   }
 
   puedeAbrirExperiencia(): boolean {
@@ -362,41 +343,6 @@ export class ArticleHostComponent implements OnChanges, AfterViewInit, OnDestroy
       }
     }
     return this.texto('feed.interaction.error');
-  }
-
-  private leerTamanoFuente(): number {
-    if (typeof localStorage === 'undefined') {
-      return DEFAULT_FONT_SIZE;
-    }
-
-    try {
-      const guardado = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
-      if (guardado === null) {
-        return DEFAULT_FONT_SIZE;
-      }
-      const valor = Number(guardado);
-      return Number.isFinite(valor)
-        ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(valor)))
-        : DEFAULT_FONT_SIZE;
-    } catch (error) {
-      console.warn('No fue posible recuperar el tamaño de letra guardado:', error);
-      return DEFAULT_FONT_SIZE;
-    }
-  }
-
-  private establecerTamanoFuente(valor: number): void {
-    const nuevoTamano = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, valor));
-    this.tamanoFuente.set(nuevoTamano);
-
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-
-    try {
-      localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(nuevoTamano));
-    } catch (error) {
-      console.warn('No fue posible guardar el tamaño de letra:', error);
-    }
   }
 
   private iniciarSeguimientoScroll(): void {

@@ -7,7 +7,7 @@ import { FeedApiService } from './feed-api.service';
 import { FeedContractService } from './feed-contract.service';
 import { ArticuloFeed } from './feed.models';
 
-describe('ArticleHostComponent reading controls', () => {
+describe('ArticleHostComponent', () => {
   let fixture: ComponentFixture<ArticleHostComponent>;
   let component: ArticleHostComponent;
 
@@ -52,32 +52,11 @@ describe('ArticleHostComponent reading controls', () => {
     fixture.detectChanges();
   }
 
-  it('usa 20 px por defecto y persiste el tamaño dentro de 16-28 px', () => {
+  it('oculta la fecha de publicación y los controles de lectura', () => {
     createComponent();
 
-    expect(component.tamanoFuente()).toBe(20);
-    for (let i = 0; i < 6; i++) {
-      component.aumentarTamanoFuente();
-    }
-    component.aumentarTamanoFuente();
-    expect(component.tamanoFuente()).toBe(28);
-    expect(localStorage.getItem('theoriam.feed.article-font-size')).toBe('28');
-
-    for (let i = 0; i < 8; i++) {
-      component.disminuirTamanoFuente();
-    }
-    expect(component.tamanoFuente()).toBe(16);
-    expect(localStorage.getItem('theoriam.feed.article-font-size')).toBe('16');
-  });
-
-  it('recupera la preferencia guardada y muestra solo los controles de ajuste', () => {
-    localStorage.setItem('theoriam.feed.article-font-size', '26');
-    createComponent();
-
-    expect(component.tamanoFuente()).toBe(26);
-    const fontButtons = fixture.nativeElement.querySelectorAll('.font-controls button');
-    expect(fontButtons.length).toBe(2);
-    expect(fixture.nativeElement.querySelector('.font-controls').textContent).not.toContain('26px');
+    expect(fixture.nativeElement.querySelector('.article-header time')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.reading-controls')).toBeNull();
   });
 
   it('cambia y persiste el contraste de lectura en todos los artículos', () => {
@@ -213,7 +192,7 @@ describe('ArticleHostComponent reading controls', () => {
     expect(fixture.nativeElement.querySelector('.article-block')).not.toBeNull();
   });
 
-  it('expande el contenido y usa un control de modo lectura con icono accesible', () => {
+  it('expande el contenido del artículo', () => {
     createComponent();
     component.contenidoExpandible.set(true);
     fixture.detectChanges();
@@ -224,12 +203,5 @@ describe('ArticleHostComponent reading controls', () => {
     fixture.detectChanges();
     expect(contentToggle.textContent.trim()).toBe('Ver menos');
     expect(contentToggle.getAttribute('aria-expanded')).toBe('true');
-
-    const readingModeButton = fixture.nativeElement.querySelector('.reading-mode-button') as HTMLButtonElement;
-    expect(readingModeButton.querySelector('svg')).not.toBeNull();
-    expect(readingModeButton.getAttribute('aria-label')).toBe('Activar modo lectura');
-    readingModeButton.click();
-    fixture.detectChanges();
-    expect(readingModeButton.getAttribute('aria-label')).toBe('Salir del modo lectura');
   });
 });

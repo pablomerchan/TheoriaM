@@ -1,10 +1,14 @@
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnChanges,
   Output,
+  Renderer2,
   SimpleChanges,
   inject,
   signal
@@ -27,8 +31,10 @@ interface SegmentoContenidoFeed {
   styleUrl: './block-text.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class BlockTextComponent implements OnChanges {
+export class BlockTextComponent implements OnChanges, AfterViewChecked {
   private readonly contrato = inject(FeedContractService);
+  private readonly elemento = inject(ElementRef<HTMLElement>);
+  private readonly renderer = inject(Renderer2);
 
   @Input({ required: true }) payload!: Record<string, unknown>;
   @Input() menuId = 'inicio';
@@ -42,6 +48,32 @@ export class BlockTextComponent implements OnChanges {
     }
   }
 
+  ngAfterViewChecked(): void {
+    if (!this.contieneVideo()) {
+      return;
+    }
+
+    const hostElement: HTMLElement = this.elemento.nativeElement;
+    hostElement.querySelectorAll('video').forEach((video: HTMLVideoElement) => {
+      if (!video.nextElementSibling?.classList.contains('cinema-mode-controls')) {
+        const controles = this.renderer.createElement('div');
+        this.renderer.addClass(controles, 'cinema-mode-controls');
+        const boton = this.renderer.createElement('button');
+        this.renderer.setAttribute(boton, 'type', 'button');
+        this.renderer.addClass(boton, 'cinema-mode-toggle');
+        this.renderer.insertBefore(video.parentElement, controles, video.nextSibling);
+        this.renderer.appendChild(controles, boton);
+      }
+
+      const boton = video.nextElementSibling?.querySelector<HTMLButtonElement>(
+        '.cinema-mode-toggle'
+      );
+      if (boton) {
+        this.actualizarBotonModoCine(boton);
+      }
+    });
+  }
+
   contenido(): string | null {
     const contenido = this.payload['contenido'];
     return typeof contenido === 'string' ? contenido : null;
@@ -53,6 +85,22 @@ export class BlockTextComponent implements OnChanges {
 
   alternarModoCine(): void {
     this.modoCine.update((activo) => !activo);
+  }
+
+  @HostListener('click', ['$event'])
+  manejarClickModoCine(evento: MouseEvent): void {
+    const objetivo = evento.target;
+    if (!(objetivo instanceof Element)) {
+      return;
+    }
+
+    const boton = objetivo.closest<HTMLButtonElement>('.cinema-mode-toggle');
+    if (!boton) {
+      return;
+    }
+
+    this.alternarModoCine();
+    this.actualizarBotonModoCine(boton);
   }
 
   textoModoCine(): string {
@@ -78,6 +126,11 @@ export class BlockTextComponent implements OnChanges {
       }
     }
     return segmentos;
+  }
+
+  private actualizarBotonModoCine(boton: HTMLButtonElement): void {
+    this.renderer.setAttribute(boton, 'aria-pressed', String(this.modoCine()));
+    this.renderer.setProperty(boton, 'textContent', this.textoModoCine());
   }
 
   textoInvalido(): string {

@@ -89,6 +89,34 @@ describe('BlockVideoComponent', () => {
     );
   });
 
+  it('conserva la proporción panorámica indicada y admite la medida anterior', () => {
+    fixture.componentRef.setInput('payload', {
+      url: '/media/intro-panoramico.mp4',
+      ancho: 1920,
+      alto: 800,
+    });
+    fixture.detectChanges();
+
+    const video = fixture.nativeElement.querySelector('video') as HTMLVideoElement;
+    expect(video.width).toBe(1920);
+    expect(video.height).toBe(800);
+    expect(video.parentElement?.getAttribute('style')).toContain('aspect-ratio: 1920 / 800');
+
+    fixture.componentRef.setInput('payload', {
+      url: '/media/intro.mp4',
+      ancho: 1280,
+      alto: 720,
+    });
+    fixture.detectChanges();
+
+    const videoAnterior = fixture.nativeElement.querySelector('video') as HTMLVideoElement;
+    expect(videoAnterior.width).toBe(1280);
+    expect(videoAnterior.height).toBe(720);
+    expect(videoAnterior.parentElement?.getAttribute('style')).toContain(
+      'aspect-ratio: 1280 / 720',
+    );
+  });
+
   it('advierte cuando el contenido no incluye subtítulos ni transcripción', () => {
     fixture.componentRef.setInput('payload', {
       url: '/media/intro.mp4',
