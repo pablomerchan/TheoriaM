@@ -89,3 +89,5 @@ credentials/
 *.swo
 *.bkp
 .*.bkp
+
+/FrontEnd/public/videos/*.mp4
